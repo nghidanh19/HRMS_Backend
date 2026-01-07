@@ -1,0 +1,552 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Employee Directory</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+
+        :root {
+            --primary-color: #0d6efd;
+            --sidebar-bg: linear-gradient(180deg, #2c3e50 0%, #000000 100%);
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f6;
+            overflow-x: hidden;
+        }
+
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            background: var(--sidebar-bg);
+            color: #fff;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding-top: 20px;
+            box-shadow: 5px 0 15px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+            .sidebar h2 {
+                font-size: 1.3rem;
+                text-align: center;
+                font-weight: 800;
+                letter-spacing: 1px;
+                margin-bottom: 30px;
+                color: #fff;
+                text-transform: uppercase;
+            }
+
+            .sidebar a {
+                color: #aebcd1;
+                padding: 16px 25px;
+                text-decoration: none;
+                font-size: 0.95rem;
+                font-weight: 500;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                transition: all 0.3s ease;
+                border-right: 4px solid transparent;
+            }
+
+                .sidebar a:hover {
+                    background-color: rgba(255, 255, 255, 0.1);
+                    color: #fff;
+                    padding-left: 30px;
+                }
+
+                .sidebar a.active {
+                    background: rgba(255, 255, 255, 0.15);
+                    color: #fff;
+                    border-right-color: #36b9cc;
+                }
+
+        .main-content {
+            margin-left: 260px;
+            padding: 30px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .search-container {
+            background: white;
+            border-radius: 50px;
+            padding: 5px 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+        }
+
+        .search-input {
+            border: none;
+            outline: none;
+            width: 100%;
+            padding: 10px;
+            font-size: 0.95rem;
+        }
+
+        .emp-card {
+            border: none;
+            border-radius: 20px;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .emp-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+            }
+
+        .card-top-bg {
+            height: 80px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .avatar-container {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 50%;
+            margin: -40px auto 10px;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .avatar-circle {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: #f0f2f5;
+            color: #667eea;
+            font-weight: 700;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .action-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+            border: 1px solid #f0f0f0;
+            background: white;
+            color: #666;
+            text-decoration: none;
+        }
+
+            .action-btn:hover {
+                background: #667eea;
+                color: white;
+                border-color: #667eea;
+            }
+
+            .action-btn.delete:hover {
+                background: #dc3545;
+                border-color: #dc3545;
+            }
+
+        .dept-badge {
+            font-size: 0.75rem;
+            padding: 5px 12px;
+            border-radius: 20px;
+            background: #f3e8ff;
+            color: #7e22ce;
+            font-weight: 600;
+        }
+
+        .mascot-group {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 160px;
+            height: 120px;
+            z-index: 2000;
+            pointer-events: none;
+        }
+
+        .shape {
+            position: absolute;
+            display: flex;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: transform 0.1s ease-out;
+            bottom: 0;
+        }
+
+            .shape::before {
+                content: '';
+                position: absolute;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 0;
+                height: 0;
+                border-left: 8px solid transparent;
+                border-right: 8px solid transparent;
+                border-top: 20px solid #2d3436;
+                z-index: 5;
+                border-radius: 2px;
+            }
+
+            .shape::after {
+                content: '';
+                position: absolute;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 10px;
+                height: 8px;
+                background-color: #2d3436;
+                z-index: 5;
+                border-radius: 2px;
+            }
+
+        .purple-guy {
+            width: 60px;
+            height: 110px;
+            background: #6c5ce7;
+            border-radius: 12px 12px 0 0;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1;
+            align-items: flex-start;
+            padding-top: 25px;
+        }
+
+            .purple-guy::after {
+                top: 52px;
+            }
+
+            .purple-guy::before {
+                top: 58px;
+                border-top-width: 25px;
+            }
+
+        .orange-guy {
+            width: 80px;
+            height: 60px;
+            background: #e17055;
+            border-radius: 50% 50% 0 0;
+            left: -10px;
+            z-index: 3;
+            align-items: center;
+            padding-bottom: 5px;
+        }
+
+            .orange-guy::after {
+                top: 35px;
+            }
+
+            .orange-guy::before {
+                top: 41px;
+                border-top-width: 15px;
+            }
+
+        .yellow-guy {
+            width: 60px;
+            height: 80px;
+            background: #fdcb6e;
+            border-radius: 30px 30px 0 0;
+            right: 0;
+            z-index: 2;
+            align-items: flex-start;
+            padding-top: 20px;
+        }
+
+            .yellow-guy::after {
+                top: 48px;
+            }
+
+            .yellow-guy::before {
+                top: 54px;
+                border-top-width: 18px;
+            }
+
+        .face-2d {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            position: relative;
+            z-index: 10 !important;
+        }
+
+        .eye-2d {
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pupil-2d {
+            width: 8px;
+            height: 8px;
+            background: #2d3436;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .mouth-2d {
+            width: 10px;
+            height: 5px;
+            border-bottom: 2px solid rgba(0,0,0,0.3);
+            border-radius: 0 0 10px 10px;
+            margin-top: 4px;
+            flex-basis: 100%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2><i class="fa-solid fa-users-gear"></i> HR System</h2>
+        <a href="index.html"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+        <a href="departments.html"><i class="fa-solid fa-building"></i> Departments</a>
+        <a href="list.html" class="active"><i class="fa-solid fa-list"></i> Employee List</a>
+        <a href="attendance.html"><i class="fa-solid fa-clock"></i> Timekeeping</a>
+        <a href="leave.html"><i class="fa-solid fa-plane-departure"></i> Leave Request</a>
+        <a href="payroll.html"><i class="fa-solid fa-money-bill-wave"></i> Payroll</a>
+        <a href="projects.html"><i class="fa-solid fa-briefcase"></i> Projects</a>
+        <a href="reports.html"><i class="fa-solid fa-chart-pie"></i> Reports</a>
+        <a href="calendar.html"><i class="fa-solid fa-calendar-days"></i> Calendar</a>
+
+        <div class="mascot-group">
+            <div class="shape purple-guy" id="mon2">
+                <div class="face-2d">
+                    <div class="eye-2d"><div class="pupil-2d"></div></div>
+                    <div class="eye-2d"><div class="pupil-2d"></div></div>
+                    <div class="mouth-2d"></div>
+                </div>
+            </div>
+            <div class="shape orange-guy" id="mon1">
+                <div class="face-2d">
+                    <div class="eye-2d"><div class="pupil-2d"></div></div>
+                    <div class="eye-2d"><div class="pupil-2d"></div></div>
+                    <div class="mouth-2d"></div>
+                </div>
+            </div>
+            <div class="shape yellow-guy" id="mon3">
+                <div class="face-2d">
+                    <div class="eye-2d"><div class="pupil-2d"></div></div>
+                    <div class="eye-2d"><div class="pupil-2d"></div></div>
+                    <div class="mouth-2d"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="row align-items-center mb-4">
+            <div class="col-md-4">
+                <h2 class="fw-bold text-dark m-0">Employee Directory</h2>
+                <p class="text-muted small m-0" id="totalCount">Loading...</p>
+            </div>
+
+            <div class="col-md-5">
+                <div class="search-container">
+                    <i class="fa-solid fa-magnifying-glass text-muted me-2"></i>
+                    <input type="text" id="searchInput" class="search-input" placeholder="Search by name, email..." onkeyup="filterEmployees()">
+                </div>
+            </div>
+
+            <div class="col-md-3 text-end">
+                <a href="form.html" class="btn btn-primary rounded-pill px-4 py-2 fw-bold shadow-sm">
+                    <i class="fa-solid fa-plus me-2"></i> Add New
+                </a>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mb-4 overflow-auto pb-2" id="deptFilterContainer">
+            <button class="btn btn-dark rounded-pill px-3 btn-sm fw-bold" onclick="filterByDept('All')">All</button>
+            <button class="btn btn-light border rounded-pill px-3 btn-sm text-muted" onclick="filterByDept('IT')">IT</button>
+            <button class="btn btn-light border rounded-pill px-3 btn-sm text-muted" onclick="filterByDept('HR')">HR</button>
+            <button class="btn btn-light border rounded-pill px-3 btn-sm text-muted" onclick="filterByDept('Sales')">Sales</button>
+            <button class="btn btn-light border rounded-pill px-3 btn-sm text-muted" onclick="filterByDept('Marketing')">Marketing</button>
+        </div>
+
+        <div class="row g-4" id="employeeGrid">
+            <div class="text-center py-5 w-100"><div class="spinner-border text-primary"></div></div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-body p-4 text-center">
+                    <div class="mb-3 text-danger"><i class="fa-solid fa-trash-can fa-3x"></i></div>
+                    <h6 class="fw-bold">Delete this employee?</h6>
+                    <p class="small text-muted">This action cannot be undone.</p>
+                    <div class="d-flex justify-content-center gap-2 mt-3">
+                        <button class="btn btn-light btn-sm rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+                        <button onclick="confirmDelete()" class="btn btn-danger btn-sm rounded-pill px-3 fw-bold">Delete</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API_URL = '/api/employee';
+        let allEmployees = [];
+        let deleteId = null;
+        let deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+
+        async function loadEmployees() {
+            try {
+                const res = await fetch(API_URL);
+                allEmployees = await res.json();
+
+                const urlParams = new URLSearchParams(window.location.search);
+                const deptParam = urlParams.get('department');
+
+                if (deptParam) {
+                    renderEmployees(allEmployees.filter(e => e.department === deptParam));
+                } else {
+                    renderEmployees(allEmployees);
+                }
+
+                document.getElementById('totalCount').innerText = `${allEmployees.length} employees found`;
+            } catch (error) {
+                document.getElementById('employeeGrid').innerHTML = '<p class="text-center text-danger w-100">Failed to load data.</p>';
+            }
+        }
+
+        function renderEmployees(data) {
+            const grid = document.getElementById('employeeGrid');
+            grid.innerHTML = '';
+
+            if (data.length === 0) {
+                grid.innerHTML = '<div class="col-12 text-center text-muted py-5"><i class="fa-solid fa-ghost fa-2x mb-3 opacity-25"></i><p>No employees found.</p></div>';
+                return;
+            }
+
+            data.forEach(emp => {
+                const initials = emp.fullName.charAt(0).toUpperCase();
+                const colors = ['#e0cffc', '#cff4fc', '#d1e7dd', '#fff3cd', '#f8d7da'];
+                const randomColor = colors[Math.floor(Math.random() * colors.length)];
+
+                grid.innerHTML += `
+                        <div class="col-xl-3 col-lg-4 col-md-6">
+                            <div class="emp-card h-100 text-center pb-4">
+                                <div class="card-top-bg"></div>
+                                <div class="avatar-container">
+                                    <div class="avatar-circle" style="background-color: ${randomColor}; color: #555;">${initials}</div>
+                                </div>
+                                <h5 class="fw-bold text-dark mb-1">${emp.fullName}</h5>
+                                <p class="text-muted small mb-2">${emp.position}</p>
+                                <span class="dept-badge">${emp.department || 'Unassigned'}</span>
+
+                                <div class="mt-3 px-4 d-flex justify-content-center gap-2">
+                                    <a href="mailto:${emp.email}" class="action-btn" title="Send Email"><i class="fa-regular fa-envelope"></i></a>
+                                    <a href="form.html?id=${emp.id}" class="action-btn edit" title="Edit Profile"><i class="fa-solid fa-pen"></i></a>
+                                    <button onclick="askDelete('${emp.id}')" class="action-btn delete" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                                </div>
+
+                                <div class="mt-3 pt-3 border-top mx-4 d-flex justify-content-between text-muted small">
+                                    <span><i class="fa-solid fa-dollar-sign me-1"></i> ${emp.baseSalary}</span>
+                                    <span><i class="fa-regular fa-calendar me-1"></i> ${emp.joinDate ? emp.joinDate.split('T')[0] : '-'}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+            });
+        }
+
+        function filterEmployees() {
+            const term = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = allEmployees.filter(emp =>
+                emp.fullName.toLowerCase().includes(term) ||
+                emp.email.toLowerCase().includes(term) ||
+                (emp.department && emp.department.toLowerCase().includes(term))
+            );
+            renderEmployees(filtered);
+        }
+
+        function filterByDept(dept) {
+            const btns = document.querySelectorAll('#deptFilterContainer button');
+            btns.forEach(b => {
+                b.classList.remove('btn-dark', 'fw-bold');
+                b.classList.add('btn-light', 'text-muted', 'border');
+            });
+            event.target.classList.remove('btn-light', 'text-muted', 'border');
+            event.target.classList.add('btn-dark', 'fw-bold');
+
+            if (dept === 'All') {
+                renderEmployees(allEmployees);
+            } else {
+                const filtered = allEmployees.filter(e => {
+                    if (dept === 'HR') {
+                        return e.department === 'HR' || e.department === 'Human Resources';
+                    }
+                    return e.department === dept;
+                });
+                renderEmployees(filtered);
+            }
+        }
+
+        function askDelete(id) {
+            deleteId = id;
+            deleteModal.show();
+        }
+
+        async function confirmDelete() {
+            if (!deleteId) return;
+            try {
+                await fetch(`${API_URL}/${deleteId}`, { method: 'DELETE' });
+                deleteModal.hide();
+                loadEmployees();
+            } catch (e) { alert("Error deleting employee"); }
+        }
+
+        loadEmployees();
+
+        document.addEventListener('mousemove', (e) => {
+            const pupils = document.querySelectorAll('.pupil-2d');
+            pupils.forEach(pupil => {
+                const rect = pupil.parentElement.getBoundingClientRect();
+                const x = (rect.left + rect.width / 2);
+                const y = (rect.top + rect.height / 2);
+                const angle = Math.atan2(e.clientY - y, e.clientX - x);
+                const dist = Math.min(4, Math.hypot(e.clientX - x, e.clientY - y));
+                pupil.style.transform = `translate(calc(-50% + ${Math.cos(angle) * dist}px), calc(-50% + ${Math.sin(angle) * dist}px))`;
+            });
+        });
+    </script>
+</body>
+</html>

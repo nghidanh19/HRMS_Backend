@@ -1,0 +1,445 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Employee Form</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet">
+    <link href="https://npmcdn.com/flatpickr/dist/themes/material_blue.css" rel="stylesheet">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+
+        :root {
+            --primary-color: #0d6efd;
+            --sidebar-bg: linear-gradient(180deg, #2c3e50 0%, #000000 100%);
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f6;
+            overflow-x: hidden;
+        }
+
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            background: var(--sidebar-bg);
+            color: #fff;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding-top: 20px;
+            box-shadow: 5px 0 15px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+            .sidebar h2 {
+                font-size: 1.3rem;
+                text-align: center;
+                font-weight: 800;
+                letter-spacing: 1px;
+                margin-bottom: 30px;
+                color: #fff;
+                text-transform: uppercase;
+            }
+
+            .sidebar a {
+                color: #aebcd1;
+                padding: 16px 25px;
+                text-decoration: none;
+                font-size: 0.95rem;
+                font-weight: 500;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                transition: all 0.3s ease;
+                border-right: 4px solid transparent;
+            }
+
+                .sidebar a:hover {
+                    background-color: rgba(255, 255, 255, 0.1);
+                    color: #fff;
+                    padding-left: 30px;
+                }
+
+                .sidebar a.active {
+                    background: rgba(255, 255, 255, 0.15);
+                    color: #fff;
+                    border-right-color: #36b9cc;
+                }
+
+        .main-content {
+            margin-left: 260px;
+            padding: 30px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .custom-card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            background: white;
+            padding: 40px;
+        }
+
+        .form-control, .form-select {
+            border-radius: 10px;
+            padding: 12px;
+            border: 1px solid #dee2e6;
+        }
+
+            .form-control:focus, .form-select:focus {
+                box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+                border-color: #86b7fe;
+            }
+
+        .btn-save {
+            border-radius: 30px;
+            padding: 10px 30px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+            .btn-save:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            }
+
+        .flatpickr-input[readonly] {
+            background-color: #fff;
+        }
+
+        .form-text {
+            font-size: 0.85rem;
+            color: #6c757d;
+            font-style: italic;
+            margin-top: 5px;
+        }
+
+        .mascot-group {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 160px;
+            height: 120px;
+            z-index: 2000;
+            pointer-events: none;
+        }
+
+        .shape {
+            position: absolute;
+            display: flex;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: transform 0.1s ease-out;
+            bottom: 0;
+        }
+
+        .purple-guy {
+            width: 60px;
+            height: 110px;
+            background: #6c5ce7;
+            border-radius: 12px 12px 0 0;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1;
+            align-items: flex-start;
+            padding-top: 25px;
+        }
+
+        .orange-guy {
+            width: 80px;
+            height: 60px;
+            background: #e17055;
+            border-radius: 50% 50% 0 0;
+            left: -10px;
+            z-index: 3;
+            align-items: center;
+            padding-bottom: 5px;
+        }
+
+        .yellow-guy {
+            width: 60px;
+            height: 80px;
+            background: #fdcb6e;
+            border-radius: 30px 30px 0 0;
+            right: 0;
+            z-index: 2;
+            align-items: flex-start;
+            padding-top: 20px;
+        }
+
+        .face-2d {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .eye-2d {
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pupil-2d {
+            width: 8px;
+            height: 8px;
+            background: #2d3436;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .mouth-2d {
+            width: 10px;
+            height: 5px;
+            border-bottom: 2px solid rgba(0,0,0,0.3);
+            border-radius: 0 0 10px 10px;
+            margin-top: 4px;
+            flex-basis: 100%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2><i class="fa-solid fa-users-gear"></i> HR System</h2>
+        <a href="index.html"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+        <a href="departments.html"><i class="fa-solid fa-building"></i> Departments</a>
+        <a href="list.html" class="active"><i class="fa-solid fa-list"></i> Employee List</a>
+        <a href="attendance.html"><i class="fa-solid fa-clock"></i> Timekeeping</a>
+        <a href="leave.html"><i class="fa-solid fa-plane-departure"></i> Leave Request</a>
+        <a href="payroll.html"><i class="fa-solid fa-money-bill-wave"></i> Payroll</a>
+        <a href="projects.html"><i class="fa-solid fa-briefcase"></i> Projects</a>
+        <a href="reports.html"><i class="fa-solid fa-chart-pie"></i> Reports</a>
+        <a href="calendar.html"><i class="fa-solid fa-calendar-days"></i> Calendar</a>
+
+        <div class="mascot-group">
+            <div class="shape purple-guy" id="mon2">
+                <div class="face-2d">
+                    <div class="eye-2d"><div class="pupil-2d"></div></div>
+                    <div class="eye-2d"><div class="pupil-2d"></div></div>
+                    <div class="mouth-2d"></div>
+                </div>
+            </div>
+            <div class="shape orange-guy" id="mon1">
+                <div class="face-2d">
+                    <div class="eye-2d"><div class="pupil-2d"></div></div>
+                    <div class="eye-2d"><div class="pupil-2d"></div></div>
+                    <div class="mouth-2d"></div>
+                </div>
+            </div>
+            <div class="shape yellow-guy" id="mon3">
+                <div class="face-2d">
+                    <div class="eye-2d"><div class="pupil-2d"></div></div>
+                    <div class="eye-2d"><div class="pupil-2d"></div></div>
+                    <div class="mouth-2d"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <h2 class="fw-bold mb-4 text-dark" id="pageTitle">Add New Employee</h2>
+
+        <div class="custom-card">
+            <form onsubmit="saveEmployee(event)">
+                <input type="hidden" id="empId">
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Full Name</label>
+                        <input type="text" id="fullName" class="form-control" placeholder="Ex: Nguyen Van A" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Email</label>
+                        <input type="email" id="email" class="form-control" placeholder="name@company.com" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Department</label>
+                        <select id="department" class="form-select" required>
+                            <option value="">Choose department...</option>
+                            <option value="IT">IT</option>
+                            <option value="Human Resources">Human Resources</option>
+                            <option value="Sales">Sales</option>
+                            <option value="Marketing">Marketing</option>
+                            <option value="Finance">Finance</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Position</label>
+                        <input type="text" id="position" class="form-control" placeholder="Ex: Java Developer" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold text-success"><i class="fa-solid fa-dollar-sign"></i> Base Salary (Monthly)</label>
+                        <input type="number" id="baseSalary" class="form-control" placeholder="Ex: 1500" required>
+                        <div class="form-text">Enter the fixed monthly salary amount in USD.</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold text-primary"><i class="fa-regular fa-calendar"></i> Join Date</label>
+                        <input type="text" id="joinDate" class="form-control" placeholder="Select date..." required>
+                        <div class="form-text">Used to calculate payroll eligibility & seniority.</div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-3 mt-5">
+                    <a href="list.html" class="btn btn-secondary btn-save bg-light text-dark border-0">Cancel</a>
+                    <button type="submit" class="btn btn-primary btn-save shadow"><i class="fa-solid fa-floppy-disk me-2"></i> Save Employee</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal fade" id="successModal" tabindex="-1" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header bg-success text-white border-0">
+                    <h5 class="modal-title fw-bold">Success</h5>
+                </div>
+                <div class="modal-body p-4 text-center">
+                    <div class="mb-3 text-success"><i class="fa-regular fa-circle-check fa-5x"></i></div>
+                    <h4 class="fw-bold">Saved Successfully!</h4>
+                    <p class="text-muted">Employee data has been updated.</p>
+                    <button onclick="goBack()" class="btn btn-success rounded-pill px-5 fw-bold mt-3">OK, Go to List</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="errorModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header bg-danger text-white border-0">
+                    <h5 class="modal-title fw-bold">Error</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4 text-center">
+                    <div class="mb-3 text-danger"><i class="fa-regular fa-circle-xmark fa-5x"></i></div>
+                    <p id="errorMsg" class="text-muted">Something went wrong.</p>
+                    <button class="btn btn-light border rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+    <script>
+        const API_URL = '/api/employee';
+        const successModal = new bootstrap.Modal(document.getElementById('successModal'));
+        const errorModal = new bootstrap.Modal(document.getElementById('errorModal'));
+
+        const fp = flatpickr("#joinDate", {
+            dateFormat: "Y-m-d",
+            altInput: true,
+            altFormat: "F j, Y",
+            allowInput: true,
+            animate: true
+        });
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const empId = urlParams.get('id');
+
+        if (empId) {
+            document.getElementById('pageTitle').innerText = "Edit Employee";
+            document.getElementById('empId').value = empId;
+            loadEmployeeData(empId);
+        }
+
+        async function loadEmployeeData(id) {
+            try {
+                const res = await fetch(`${API_URL}/${id}`);
+                const emp = await res.json();
+                document.getElementById('fullName').value = emp.fullName;
+                document.getElementById('email').value = emp.email;
+                document.getElementById('department').value = emp.department;
+                document.getElementById('position').value = emp.position;
+                document.getElementById('baseSalary').value = emp.baseSalary;
+
+                if (emp.joinDate) {
+                    fp.setDate(emp.joinDate.split('T')[0]);
+                }
+            } catch (err) { console.error(err); }
+        }
+
+        async function saveEmployee(e) {
+            e.preventDefault();
+            const id = document.getElementById('empId').value;
+            const method = id ? 'PUT' : 'POST';
+            const url = id ? `${API_URL}/${id}` : API_URL;
+
+            const data = {
+                id: id || null,
+                fullName: document.getElementById('fullName').value,
+                email: document.getElementById('email').value,
+                department: document.getElementById('department').value,
+                position: document.getElementById('position').value,
+                baseSalary: parseFloat(document.getElementById('baseSalary').value),
+                joinDate: document.getElementById('joinDate').value
+            };
+
+            try {
+                const res = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if (res.ok) {
+                    successModal.show();
+                } else {
+                    document.getElementById('errorMsg').innerText = await res.text();
+                    errorModal.show();
+                }
+            } catch (error) {
+                document.getElementById('errorMsg').innerText = "Network Error";
+                errorModal.show();
+            }
+        }
+
+        function goBack() { window.location.href = 'list.html'; }
+
+        document.addEventListener('mousemove', (e) => {
+            const pupils = document.querySelectorAll('.pupil-2d');
+            pupils.forEach(pupil => {
+                const rect = pupil.parentElement.getBoundingClientRect();
+                const x = (rect.left + rect.width / 2);
+                const y = (rect.top + rect.height / 2);
+                const angle = Math.atan2(e.clientY - y, e.clientX - x);
+                const dist = Math.min(4, Math.hypot(e.clientX - x, e.clientY - y));
+                pupil.style.transform = `translate(calc(-50% + ${Math.cos(angle) * dist}px), calc(-50% + ${Math.sin(angle) * dist}px))`;
+            });
+        });
+    </script>
+</body>
+</html>

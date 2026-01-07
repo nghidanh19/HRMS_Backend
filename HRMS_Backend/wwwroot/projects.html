@@ -1,0 +1,709 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Project Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+
+        :root {
+            --primary-color: #0d6efd;
+            --sidebar-bg: linear-gradient(180deg, #2c3e50 0%, #000000 100%);
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f6;
+            overflow-x: hidden;
+        }
+
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            background: var(--sidebar-bg);
+            color: #fff;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding-top: 20px;
+            box-shadow: 5px 0 15px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+            .sidebar h2 {
+                font-size: 1.3rem;
+                text-align: center;
+                font-weight: 800;
+                letter-spacing: 1px;
+                margin-bottom: 30px;
+                color: #fff;
+                text-transform: uppercase;
+            }
+
+            .sidebar a {
+                color: #aebcd1;
+                padding: 16px 25px;
+                text-decoration: none;
+                font-size: 0.95rem;
+                font-weight: 500;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                transition: all 0.3s ease;
+                border-right: 4px solid transparent;
+            }
+
+                .sidebar a:hover {
+                    background-color: rgba(255, 255, 255, 0.1);
+                    color: #fff;
+                    padding-left: 30px;
+                }
+
+                .sidebar a.active {
+                    background: rgba(255, 255, 255, 0.15);
+                    color: #fff;
+                    border-right-color: #36b9cc;
+                }
+
+        .main-content {
+            margin-left: 260px;
+            padding: 30px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .custom-card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            background: white;
+            transition: 0.3s;
+        }
+
+            .custom-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            }
+
+        .stat-card {
+            border-radius: 20px;
+            color: white;
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+            border: none;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-3px);
+            }
+
+            .stat-card h2 {
+                font-weight: 700;
+                font-size: 2.5rem;
+                margin-bottom: 0;
+            }
+
+            .stat-card p {
+                opacity: 0.9;
+                margin: 0;
+                font-size: 0.9rem;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+            }
+
+        .stat-icon {
+            position: absolute;
+            right: -10px;
+            bottom: -10px;
+            font-size: 6rem;
+            opacity: 0.2;
+            transform: rotate(-15deg);
+        }
+
+        .bg-gradient-purple {
+            background: linear-gradient(135deg, #a855f7 0%, #d946ef 100%);
+        }
+
+        .bg-gradient-blue {
+            background: linear-gradient(135deg, #3b82f6 0%, #06b6d4 100%);
+        }
+
+        .bg-gradient-orange {
+            background: linear-gradient(135deg, #f97316 0%, #facc15 100%);
+        }
+
+        .form-control, .form-select {
+            border-radius: 12px;
+            padding: 12px;
+            border: 1px solid #f0f0f0;
+            background-color: #f8f9fa;
+        }
+
+            .form-control:focus, .form-select:focus {
+                box-shadow: none;
+                border-color: #667eea;
+                background-color: #fff;
+            }
+
+        .btn-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 12px;
+            padding: 12px 25px;
+            font-weight: 600;
+            color: white;
+            transition: 0.3s;
+        }
+
+            .btn-gradient:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(118, 75, 162, 0.3);
+                color: white;
+            }
+
+        .btn-icon-soft {
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            border: none;
+            transition: 0.2s;
+            background: #f8f9fa;
+            color: #6c757d;
+        }
+
+            .btn-icon-soft:hover {
+                background: #e9ecef;
+                color: #495057;
+            }
+
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-progress {
+            background-color: #fff7ed;
+            color: #ea580c;
+            border: 1px solid #ffedd5;
+        }
+
+        .status-completed {
+            background-color: #f0fdf4;
+            color: #16a34a;
+            border: 1px solid #dcfce7;
+        }
+
+        .status-plan {
+            background-color: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+        }
+
+        .task-item {
+            padding: 12px 0;
+            border-bottom: 1px dashed #eee;
+        }
+
+            .task-item:last-child {
+                border-bottom: none;
+            }
+
+        .task-check-btn {
+            cursor: pointer;
+            color: #cbd5e1;
+            transition: 0.2s;
+            font-size: 1.2rem;
+        }
+
+            .task-check-btn.active {
+                color: #16a34a;
+            }
+
+        .text-strike {
+            text-decoration: line-through;
+            color: #9ca3af;
+        }
+
+        .badge-user {
+            background-color: #f3e8ff;
+            color: #9333ea;
+            font-weight: 600;
+            border-radius: 20px;
+            padding: 4px 10px;
+            font-size: 0.7rem;
+        }
+
+        .mascot-group {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 160px;
+            height: 120px;
+            z-index: 2000;
+            pointer-events: none;
+        }
+
+        .shape {
+            position: absolute;
+            display: flex;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: transform 0.1s ease-out;
+            bottom: 0;
+        }
+
+            .shape::before {
+                content: '';
+                position: absolute;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 0;
+                height: 0;
+                border-left: 8px solid transparent;
+                border-right: 8px solid transparent;
+                border-top: 20px solid #2d3436;
+                z-index: 5;
+                border-radius: 2px;
+            }
+
+            .shape::after {
+                content: '';
+                position: absolute;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 10px;
+                height: 8px;
+                background-color: #2d3436;
+                z-index: 5;
+                border-radius: 2px;
+            }
+
+        .purple-guy {
+            width: 60px;
+            height: 110px;
+            background: #6c5ce7;
+            border-radius: 12px 12px 0 0;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1;
+            align-items: flex-start;
+            padding-top: 25px;
+        }
+
+            .purple-guy::after {
+                top: 52px;
+            }
+
+            .purple-guy::before {
+                top: 58px;
+                border-top-width: 25px;
+            }
+
+        .orange-guy {
+            width: 80px;
+            height: 60px;
+            background: #e17055;
+            border-radius: 50% 50% 0 0;
+            left: -10px;
+            z-index: 3;
+            align-items: center;
+            padding-bottom: 5px;
+        }
+
+            .orange-guy::after {
+                top: 35px;
+            }
+
+            .orange-guy::before {
+                top: 41px;
+                border-top-width: 15px;
+            }
+
+        .yellow-guy {
+            width: 60px;
+            height: 80px;
+            background: #fdcb6e;
+            border-radius: 30px 30px 0 0;
+            right: 0;
+            z-index: 2;
+            align-items: flex-start;
+            padding-top: 20px;
+        }
+
+            .yellow-guy::after {
+                top: 48px;
+            }
+
+            .yellow-guy::before {
+                top: 54px;
+                border-top-width: 18px;
+            }
+
+        .face-2d {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            position: relative;
+            z-index: 10 !important;
+        }
+
+        .eye-2d {
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pupil-2d {
+            width: 8px;
+            height: 8px;
+            background: #2d3436;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .mouth-2d {
+            width: 10px;
+            height: 5px;
+            border-bottom: 2px solid rgba(0,0,0,0.3);
+            border-radius: 0 0 10px 10px;
+            margin-top: 4px;
+            flex-basis: 100%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2><i class="fa-solid fa-users-gear"></i> HR System</h2>
+        <a href="index.html"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+        <a href="departments.html"><i class="fa-solid fa-building"></i> Departments</a>
+        <a href="list.html"><i class="fa-solid fa-list"></i> Employee List</a>
+        <a href="attendance.html"><i class="fa-solid fa-clock"></i> Timekeeping</a>
+        <a href="leave.html"><i class="fa-solid fa-plane-departure"></i> Leave Request</a>
+        <a href="payroll.html"><i class="fa-solid fa-money-bill-wave"></i> Payroll</a>
+        <a href="projects.html" class="active"><i class="fa-solid fa-briefcase"></i> Projects</a>
+        <a href="reports.html"><i class="fa-solid fa-chart-pie"></i> Reports</a>
+        <a href="calendar.html"><i class="fa-solid fa-calendar-days"></i> Calendar</a>
+
+        <div class="mascot-group">
+            <div class="shape purple-guy" id="mon2">
+                <div class="face-2d">
+                    <div class="eye-2d"><div class="pupil-2d"></div></div>
+                    <div class="eye-2d"><div class="pupil-2d"></div></div>
+                    <div class="mouth-2d"></div>
+                </div>
+            </div>
+            <div class="shape orange-guy" id="mon1">
+                <div class="face-2d">
+                    <div class="eye-2d"><div class="pupil-2d"></div></div>
+                    <div class="eye-2d"><div class="pupil-2d"></div></div>
+                    <div class="mouth-2d"></div>
+                </div>
+            </div>
+            <div class="shape yellow-guy" id="mon3">
+                <div class="face-2d">
+                    <div class="eye-2d"><div class="pupil-2d"></div></div>
+                    <div class="eye-2d"><div class="pupil-2d"></div></div>
+                    <div class="mouth-2d"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold text-dark m-0">Project Management</h2>
+            <button class="btn btn-gradient shadow" data-bs-toggle="modal" data-bs-target="#createModal">
+                <i class="fa-solid fa-plus me-2"></i>New Project
+            </button>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="stat-card bg-gradient-purple">
+                    <p>Total Projects</p>
+                    <h2 id="countTotal">0</h2>
+                    <i class="fa-solid fa-layer-group stat-icon"></i>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card bg-gradient-orange">
+                    <p>In Progress</p>
+                    <h2 id="countActive">0</h2>
+                    <i class="fa-solid fa-spinner stat-icon"></i>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card bg-gradient-blue">
+                    <p>Completed</p>
+                    <h2 id="countDone">0</h2>
+                    <i class="fa-solid fa-circle-check stat-icon"></i>
+                </div>
+            </div>
+        </div>
+
+        <div id="projectContainer" class="row g-4">
+            <div class="text-center py-5 w-100"><div class="spinner-border text-primary" role="status"></div></div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="createModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header bg-white border-0 pb-0">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-rocket text-primary me-2"></i>Launch Project</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted">PROJECT NAME</label>
+                        <input type="text" id="pName" class="form-control" placeholder="Ex: Website Redesign">
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-bold small text-muted">DEADLINE</label>
+                        <input type="date" id="pEnd" class="form-control">
+                    </div>
+                    <button onclick="createProject()" class="btn btn-gradient w-100">Create Now</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="editModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header bg-white border-0 pb-0">
+                    <h5 class="modal-title fw-bold">Update Project Info</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <input type="hidden" id="editId">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted">PROJECT NAME</label>
+                        <input type="text" id="editName" class="form-control">
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-bold small text-muted">DEADLINE</label>
+                        <input type="date" id="editEnd" class="form-control">
+                    </div>
+                    <button onclick="submitEditProject()" class="btn btn-primary w-100 fw-bold rounded-pill py-2">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="taskEditModal" tabindex="-1">
+        <div class="modal-dialog modal-sm modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header border-0 pb-0">
+                    <h6 class="modal-title fw-bold">Edit Task</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-3 pt-2">
+                    <input type="hidden" id="taskEditProjectId">
+                    <input type="hidden" id="taskEditId">
+                    <div class="mb-2">
+                        <label class="small fw-bold text-muted">TITLE</label>
+                        <input type="text" id="taskEditTitle" class="form-control form-control-sm">
+                    </div>
+                    <div class="mb-3">
+                        <label class="small fw-bold text-muted">ASSIGN</label>
+                        <select id="taskEditAssign" class="form-select form-select-sm"></select>
+                    </div>
+                    <button onclick="submitEditTask()" class="btn btn-warning w-100 fw-bold rounded-pill btn-sm text-dark">Update</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API_PROJECT = "/api/project";
+        const API_EMPLOYEE = "/api/employee";
+        let employeeList = [];
+        let currentEditingProject = null;
+
+        async function init() { await loadEmployees(); await loadProjects(); }
+        async function loadEmployees() { try { const res = await fetch(API_EMPLOYEE); employeeList = await res.json(); } catch (e) { } }
+
+        async function loadProjects() {
+            const res = await fetch(API_PROJECT);
+            const data = await res.json();
+            const container = document.getElementById('projectContainer');
+            container.innerHTML = '';
+
+            const total = data.length;
+            const active = data.filter(p => p.status === "In Progress" || p.status === "Planning").length;
+            const completed = data.filter(p => p.status === "Completed").length;
+
+            animateValue("countTotal", 0, total, 1000);
+            animateValue("countActive", 0, active, 1000);
+            animateValue("countDone", 0, completed, 1000);
+
+            if (data.length === 0) {
+                container.innerHTML = '<div class="col-12 text-center text-muted py-5"><i class="fa-regular fa-folder-open fa-3x mb-3 opacity-25"></i><p>No projects yet.</p></div>';
+                return;
+            }
+
+            let empOptions = '<option value="">Assign to...</option>';
+            employeeList.forEach(e => empOptions += `<option value="${e.fullName}">${e.fullName}</option>`);
+
+            data.forEach(p => {
+                const isDone = p.status === "Completed";
+                const displayDate = p.endDate ? new Date(p.endDate).toLocaleDateString('en-GB') : 'No Deadline';
+                const totalTasks = p.tasks ? p.tasks.length : 0;
+                const completedTasks = p.tasks ? p.tasks.filter(t => t.isCompleted).length : 0;
+                const progress = totalTasks === 0 ? 0 : Math.round((completedTasks / totalTasks) * 100);
+
+                let statusBadge = '';
+                if (p.status === 'Completed') statusBadge = `<span class="status-badge status-completed"><i class="fa-solid fa-check me-1"></i> Completed</span>`;
+                else if (p.status === 'Planning') statusBadge = `<span class="status-badge status-plan"><i class="fa-regular fa-calendar me-1"></i> Planning</span>`;
+                else statusBadge = `<span class="status-badge status-progress"><i class="fa-solid fa-spinner me-1"></i> In Progress</span>`;
+
+                let tasksHtml = '';
+                if (p.tasks && p.tasks.length > 0) {
+                    p.tasks.forEach(t => {
+                        const checkClass = t.isCompleted ? 'active' : '';
+                        const textClass = t.isCompleted ? 'text-strike' : 'text-dark fw-medium';
+                        tasksHtml += `
+                                    <div class="task-item d-flex justify-content-between align-items-center">
+                                        <div class="d-flex align-items-center gap-3" style="flex-grow: 1;">
+                                            <i class="fa-solid fa-circle-check task-check-btn ${checkClass}" onclick="toggleTask('${p.id}', '${t.taskId}')"></i>
+                                            <span class="${textClass} small">${t.title}</span>
+                                        </div>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="badge-user">${t.assignedTo || 'Unassigned'}</span>
+                                            <button class="btn-icon-soft edit btn-sm" onclick="openTaskEditModal('${p.id}', '${t.taskId}', '${t.title}', '${t.assignedTo || ''}')"><i class="fa-solid fa-pencil" style="font-size: 0.8rem;"></i></button>
+                                        </div>
+                                    </div>`;
+                    });
+                } else { tasksHtml = `<div class="text-center text-muted small py-3 fst-italic">No tasks yet.</div>`; }
+
+                container.innerHTML += `
+                            <div class="col-xl-4 col-md-6">
+                                <div class="custom-card h-100 d-flex flex-column">
+                                    <div class="card-body p-4">
+                                        <div class="d-flex justify-content-between align-items-start mb-3">
+                                            <div style="flex-grow: 1;">
+                                                ${statusBadge}
+                                                <h5 class="fw-bold mt-3 mb-1 text-dark text-truncate" title="${p.name}">${p.name}</h5>
+                                                <small class="text-muted"><i class="fa-regular fa-clock me-1"></i> ${displayDate}</small>
+                                            </div>
+                                            <div class="dropdown">
+                                                <button class="btn btn-light btn-sm rounded-circle border-0" type="button" data-bs-toggle="dropdown"><i class="fa-solid fa-ellipsis-vertical text-muted"></i></button>
+                                                <ul class="dropdown-menu dropdown-menu-end border-0 shadow rounded-3">
+                                                    <li><a class="dropdown-item small" href="#" onclick="openEditModal('${p.id}')"><i class="fa-solid fa-pen me-2 text-primary"></i> Edit Info</a></li>
+                                                    <li><hr class="dropdown-divider"></li>
+                                                    <li><a class="dropdown-item small text-danger" href="#" onclick="deleteProject('${p.id}')"><i class="fa-solid fa-trash me-2"></i> Delete Project</a></li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex justify-content-between small mb-1 fw-bold text-muted"><span>Progress</span><span>${progress}%</span></div>
+                                        <div class="progress mb-4" style="height: 8px; border-radius: 10px; background-color: #f1f5f9;">
+                                            <div class="progress-bar ${progress === 100 ? 'bg-success' : 'bg-primary'}" style="width: ${progress}%; border-radius: 10px; transition: width 0.5s;"></div>
+                                        </div>
+                                        <div class="mb-4" style="max-height: 200px; overflow-y: auto;">${tasksHtml}</div>
+                                        <div class="mt-auto pt-3 border-top">
+                                            ${!isDone ? `
+                                            <div class="input-group">
+                                                <input type="text" id="task-${p.id}" class="form-control form-control-sm border-0 shadow-none ps-0" placeholder="+ Add task..." style="background: transparent;">
+                                                <select id="assign-${p.id}" class="form-select form-select-sm border-0 shadow-none text-muted" style="max-width: 110px; background: transparent;">${empOptions}</select>
+                                                <button class="btn btn-sm btn-primary rounded-3 px-3" onclick="addTask('${p.id}')"><i class="fa-solid fa-paper-plane"></i></button>
+                                            </div>` : `<div class="text-center small text-success py-2 bg-light rounded-3"><i class="fa-solid fa-trophy me-1"></i> Project Completed</div>`}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+            });
+        }
+
+        async function createProject() {
+            const name = document.getElementById('pName').value;
+            const end = document.getElementById('pEnd').value;
+            if (!name || !end) return alert("Missing info!");
+            await fetch(API_PROJECT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, endDate: end, status: 'In Progress', tasks: [] }) });
+            document.getElementById('pName').value = ""; document.getElementById('pEnd').value = "";
+            bootstrap.Modal.getInstance(document.getElementById('createModal')).hide();
+            init();
+        }
+
+        async function openEditModal(id) {
+            try {
+                const res = await fetch(`${API_PROJECT}/${id}`);
+                const p = await res.json();
+                currentEditingProject = p;
+                document.getElementById('editId').value = p.id;
+                document.getElementById('editName').value = p.name;
+                if (p.endDate) document.getElementById('editEnd').value = p.endDate.split('T')[0];
+                new bootstrap.Modal(document.getElementById('editModal')).show();
+            } catch (e) { console.error(e); }
+        }
+
+        async function submitEditProject() {
+            if (!currentEditingProject) return;
+            const id = document.getElementById('editId').value;
+            currentEditingProject.name = document.getElementById('editName').value;
+            currentEditingProject.endDate = document.getElementById('editEnd').value;
+            await fetch(`${API_PROJECT}/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(currentEditingProject) });
+            bootstrap.Modal.getInstance(document.getElementById('editModal')).hide();
+            init();
+        }
+
+        function animateValue(id, start, end, duration) { if (start === end) return; const range = end - start; let current = start; const increment = end > start ? 1 : -1; const stepTime = Math.abs(Math.floor(duration / range)); const obj = document.getElementById(id); const timer = setInterval(function () { current += increment; obj.innerHTML = current; if (current == end) clearInterval(timer); }, stepTime); }
+        async function addTask(pid) { const title = document.getElementById(`task-${pid}`).value; const who = document.getElementById(`assign-${pid}`).value; if (!title) return alert("Enter task title"); await fetch(`${API_PROJECT}/${pid}/task`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title, assignedTo: who }) }); init(); }
+        async function toggleTask(pid, tid) { await fetch(`${API_PROJECT}/${pid}/task/${tid}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify("toggle") }); init(); }
+        async function deleteProject(id) { if (confirm("Delete this project?")) { await fetch(`${API_PROJECT}/${id}`, { method: 'DELETE' }); init(); } }
+        function openTaskEditModal(projectId, taskId, currentTitle, currentAssign) { document.getElementById('taskEditProjectId').value = projectId; document.getElementById('taskEditId').value = taskId; document.getElementById('taskEditTitle').value = currentTitle; const select = document.getElementById('taskEditAssign'); select.innerHTML = '<option value="">(Unassigned)</option>'; employeeList.forEach(e => { select.innerHTML += `<option value="${e.fullName}" ${e.fullName === currentAssign ? 'selected' : ''}>${e.fullName}</option>`; }); new bootstrap.Modal(document.getElementById('taskEditModal')).show(); }
+        async function submitEditTask() { const pid = document.getElementById('taskEditProjectId').value; const tid = document.getElementById('taskEditId').value; const title = document.getElementById('taskEditTitle').value; const assign = document.getElementById('taskEditAssign').value; if (!title) return alert("Title empty"); await fetch(`${API_PROJECT}/${pid}/task/${tid}/update`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: title, assignedTo: assign }) }); bootstrap.Modal.getInstance(document.getElementById('taskEditModal')).hide(); init(); }
+
+        init();
+
+        document.addEventListener('mousemove', (e) => {
+            const pupils = document.querySelectorAll('.pupil-2d');
+            pupils.forEach(pupil => {
+                const rect = pupil.parentElement.getBoundingClientRect();
+                const x = (rect.left + rect.width / 2);
+                const y = (rect.top + rect.height / 2);
+                const angle = Math.atan2(e.clientY - y, e.clientX - x);
+                const dist = Math.min(4, Math.hypot(e.clientX - x, e.clientY - y));
+                pupil.style.transform = `translate(calc(-50% + ${Math.cos(angle) * dist}px), calc(-50% + ${Math.sin(angle) * dist}px))`;
+            });
+        });
+    </script>
+</body>
+</html>

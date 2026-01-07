@@ -1,0 +1,478 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HR Analytics</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+
+        :root {
+            --primary-color: #0d6efd;
+            --sidebar-bg: linear-gradient(180deg, #2c3e50 0%, #000000 100%);
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f6;
+            overflow-x: hidden;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            background: var(--sidebar-bg);
+            color: #fff;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding-top: 20px;
+            box-shadow: 5px 0 15px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+            .sidebar h2 {
+                font-size: 1.3rem;
+                text-align: center;
+                font-weight: 800;
+                letter-spacing: 1px;
+                margin-bottom: 30px;
+                color: #fff;
+                text-transform: uppercase;
+            }
+
+            .sidebar a {
+                color: #aebcd1;
+                padding: 16px 25px;
+                text-decoration: none;
+                font-size: 0.95rem;
+                font-weight: 500;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                transition: all 0.3s ease;
+                border-right: 4px solid transparent;
+            }
+
+                .sidebar a:hover {
+                    background-color: rgba(255, 255, 255, 0.1);
+                    color: #fff;
+                    padding-left: 30px;
+                }
+
+                .sidebar a.active {
+                    background: rgba(255, 255, 255, 0.15);
+                    color: #fff;
+                    border-right-color: #36b9cc;
+                }
+
+        /* CONTENT */
+        .main-content {
+            margin-left: 260px;
+            padding: 30px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* COMPONENTS */
+        .custom-card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            background: white;
+            transition: transform 0.2s;
+        }
+
+            .custom-card:hover {
+                transform: translateY(-3px);
+            }
+
+        .btn-export {
+            background-color: #198754;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+            .btn-export:hover {
+                background-color: #157347;
+                transform: translateY(-2px);
+            }
+
+        .date-picker-custom {
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 8px 15px;
+            outline: none;
+            background: #fff;
+            color: #333;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .daily-stat {
+            text-align: center;
+            padding: 20px;
+            border-radius: 15px;
+            background: #f8f9fa;
+            border: 1px solid #eee;
+        }
+
+            .daily-stat h3 {
+                margin: 10px 0 0;
+                font-weight: 800;
+            }
+
+        .table-custom th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            color: #6c757d;
+            border-bottom: 2px solid #eee;
+        }
+
+        .table-custom td {
+            vertical-align: middle;
+            font-size: 0.9rem;
+        }
+
+        /* MASCOT */
+        .mascot-group {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 160px;
+            height: 120px;
+            z-index: 2000;
+            pointer-events: none;
+        }
+
+        .shape {
+            position: absolute;
+            display: flex;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: transform 0.1s ease-out;
+            bottom: 0;
+        }
+
+            .shape::before {
+                content: '';
+                position: absolute;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 0;
+                height: 0;
+                border-left: 8px solid transparent;
+                border-right: 8px solid transparent;
+                border-top: 20px solid #2d3436;
+                z-index: 5;
+                border-radius: 2px;
+            }
+
+            .shape::after {
+                content: '';
+                position: absolute;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 10px;
+                height: 8px;
+                background-color: #2d3436;
+                z-index: 5;
+                border-radius: 2px;
+            }
+
+        .purple-guy {
+            width: 60px;
+            height: 110px;
+            background: #6c5ce7;
+            border-radius: 12px 12px 0 0;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1;
+            align-items: flex-start;
+            padding-top: 25px;
+        }
+
+            .purple-guy::after {
+                top: 52px;
+            }
+
+            .purple-guy::before {
+                top: 58px;
+                border-top-width: 25px;
+            }
+
+        .orange-guy {
+            width: 80px;
+            height: 60px;
+            background: #e17055;
+            border-radius: 50% 50% 0 0;
+            left: -10px;
+            z-index: 3;
+            align-items: center;
+            padding-bottom: 5px;
+        }
+
+            .orange-guy::after {
+                top: 35px;
+            }
+
+            .orange-guy::before {
+                top: 41px;
+                border-top-width: 15px;
+            }
+
+        .yellow-guy {
+            width: 60px;
+            height: 80px;
+            background: #fdcb6e;
+            border-radius: 30px 30px 0 0;
+            right: 0;
+            z-index: 2;
+            align-items: flex-start;
+            padding-top: 20px;
+        }
+
+            .yellow-guy::after {
+                top: 48px;
+            }
+
+            .yellow-guy::before {
+                top: 54px;
+                border-top-width: 18px;
+            }
+
+        .face-2d {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            position: relative;
+            z-index: 10 !important;
+        }
+
+        .eye-2d {
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pupil-2d {
+            width: 8px;
+            height: 8px;
+            background: #2d3436;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .mouth-2d {
+            width: 10px;
+            height: 5px;
+            border-bottom: 2px solid rgba(0,0,0,0.3);
+            border-radius: 0 0 10px 10px;
+            margin-top: 4px;
+            flex-basis: 100%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2><i class="fa-solid fa-users-gear"></i> HR System</h2>
+        <a href="index.html"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+        <a href="departments.html"><i class="fa-solid fa-building"></i> Departments</a>
+        <a href="list.html"><i class="fa-solid fa-list"></i> Employee List</a>
+        <a href="attendance.html"><i class="fa-solid fa-clock"></i> Timekeeping</a>
+        <a href="leave.html"><i class="fa-solid fa-plane-departure"></i> Leave Request</a>
+        <a href="payroll.html"><i class="fa-solid fa-money-bill-wave"></i> Payroll</a>
+        <a href="projects.html"><i class="fa-solid fa-briefcase"></i> Projects</a>
+        <a href="reports.html" class="active"><i class="fa-solid fa-chart-pie"></i> Reports</a>
+        <a href="calendar.html"><i class="fa-solid fa-calendar-days"></i> Calendar</a>
+
+        <div class="mascot-group">
+            <div class="shape purple-guy" id="mon2"><div class="face-2d"><div class="eye-2d"><div class="pupil-2d"></div></div><div class="eye-2d"><div class="pupil-2d"></div></div><div class="mouth-2d"></div></div></div>
+            <div class="shape orange-guy" id="mon1"><div class="face-2d"><div class="eye-2d"><div class="pupil-2d"></div></div><div class="eye-2d"><div class="pupil-2d"></div></div><div class="mouth-2d"></div></div></div>
+            <div class="shape yellow-guy" id="mon3"><div class="face-2d"><div class="eye-2d"><div class="pupil-2d"></div></div><div class="eye-2d"><div class="pupil-2d"></div></div><div class="mouth-2d"></div></div></div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold mb-0 text-dark">Analytics & Reports</h2>
+            <div class="d-flex align-items-center gap-2 bg-white p-2 rounded-4 shadow-sm">
+                <span class="text-muted small fw-bold px-2">VIEW DATE:</span>
+                <input type="date" id="reportDate" class="date-picker-custom border-0" onchange="refreshAllReports()">
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-3"><div class="custom-card daily-stat" style="border-bottom: 4px solid #0d6efd;"><i class="fa-solid fa-calendar-check text-primary mb-2 fs-4"></i><small class="d-block">Selected Date</small><h5 id="displayDate" class="text-dark mt-2">---</h5></div></div>
+            <div class="col-md-3"><div class="custom-card daily-stat" style="border-bottom: 4px solid #198754;"><i class="fa-solid fa-user-check text-success mb-2 fs-4"></i><small class="d-block">Present</small><h3 id="statPresent" class="text-success">0</h3></div></div>
+            <div class="col-md-3"><div class="custom-card daily-stat" style="border-bottom: 4px solid #ffc107;"><i class="fa-solid fa-clock text-warning mb-2 fs-4"></i><small class="d-block">Late</small><h3 id="statLate" class="text-warning">0</h3></div></div>
+            <div class="col-md-3"><div class="custom-card daily-stat" style="border-bottom: 4px solid #dc3545;"><i class="fa-solid fa-user-xmark text-danger mb-2 fs-4"></i><small class="d-block">Absent</small><h3 id="statAbsent" class="text-danger">0</h3></div></div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-lg-6 mx-auto">
+                <div class="custom-card p-4 h-100 d-flex flex-column">
+                    <h6 class="fw-bold text-dark mb-4 text-center"><i class="fa-solid fa-users-viewfinder text-primary me-2"></i>Department Overview</h6>
+                    <div class="flex-grow-1 d-flex align-items-center justify-content-center">
+                        <div style="width: 100%; max-height: 300px;">
+                            <canvas id="deptChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-center">
+                        <small class="text-muted">Total Monthly Salary</small>
+                        <h3 class="fw-bold text-dark" id="totalSal">$0</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="custom-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold m-0 text-dark"><i class="fa-solid fa-table me-2 text-secondary"></i>Employee List</h5>
+                <button onclick="exportToExcel()" class="btn btn-export"><i class="fa-solid fa-file-excel me-2"></i>Export</button>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-custom table-hover" id="reportTable">
+                    <thead><tr><th>ID</th><th>Full Name</th><th>Department</th><th>Position</th><th>Join Date</th><th>Base Salary</th></tr></thead>
+                    <tbody id="reportTableBody"><tr><td colspan="6" class="text-center py-4 text-muted">Loading data...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        Chart.register(ChartDataLabels);
+        let reportData = [];
+        let myDeptChart = null;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const defaultDate = "2025-12-18";
+            document.getElementById('reportDate').value = defaultDate;
+            refreshAllReports();
+        });
+
+        function refreshAllReports() {
+            loadDailyReport();
+            loadGeneralReports();
+        }
+
+        const getVal = (obj, key) => {
+            if (!obj) return null;
+            return obj[key] || obj[key.charAt(0).toUpperCase() + key.slice(1)];
+        }
+
+        async function loadDailyReport() {
+            const dateStr = document.getElementById('reportDate').value;
+            if (!dateStr) return;
+            document.getElementById('displayDate').innerText = new Date(dateStr).toLocaleDateString('en-GB');
+
+            try {
+                const [resEmp, resAtt] = await Promise.all([fetch('/api/employee'), fetch('/api/attendance')]);
+                const employees = await resEmp.json();
+                const attendance = await resAtt.json();
+
+                // Lọc theo ngày (so sánh chuỗi YYYY-MM-DD để tránh lệch giờ)
+                const presentLogs = attendance.filter(log => {
+                    const t = getVal(log, 'checkInTime');
+                    if (!t) return false;
+                    const logDate = new Date(t).toISOString().split('T')[0];
+                    return logDate === dateStr;
+                });
+
+                const presentCount = presentLogs.length;
+                let lateCount = 0;
+
+                presentLogs.forEach(log => {
+                    const checkIn = new Date(getVal(log, 'checkInTime'));
+                    if (checkIn.getHours() > 9 || (checkIn.getHours() === 9 && checkIn.getMinutes() > 0)) lateCount++;
+                });
+
+                const absentCount = Math.max(0, employees.length - presentCount);
+
+                document.getElementById('statPresent').innerText = presentCount;
+                document.getElementById('statLate').innerText = lateCount;
+                document.getElementById('statAbsent').innerText = absentCount;
+
+            } catch (e) { console.error("Daily Report Error:", e); }
+        }
+
+        async function loadGeneralReports() {
+            try {
+                const resDash = await fetch('/api/report/dashboard');
+                const dataDash = await resDash.json();
+                document.getElementById('totalSal').innerText = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(getVal(dataDash, 'totalSalary') || 0);
+
+                if (myDeptChart) myDeptChart.destroy();
+                const depts = getVal(dataDash, 'departments') || [];
+                myDeptChart = new Chart(document.getElementById('deptChart'), {
+                    type: 'doughnut',
+                    data: { labels: depts.map(d => getVal(d, 'name')), datasets: [{ data: depts.map(d => getVal(d, 'count')), backgroundColor: ['#667eea', '#198754', '#ffc107', '#0dcaf0', '#dc3545'], borderWidth: 0 }] },
+                    options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 20 } }, datalabels: { display: false } } }
+                });
+
+                const resEmp = await fetch('/api/employee');
+                const employees = await resEmp.json();
+                reportData = employees;
+                const tbody = document.getElementById('reportTableBody');
+                tbody.innerHTML = '';
+                employees.forEach(emp => {
+                    const jDate = getVal(emp, 'joinDate');
+                    const jStr = jDate ? new Date(jDate).toLocaleDateString('en-GB') : '-';
+                    const sal = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(getVal(emp, 'baseSalary'));
+                    tbody.innerHTML += `<tr><td class="text-muted small">#${getVal(emp, 'id').substring(0, 6).toUpperCase()}</td><td class="fw-bold">${getVal(emp, 'fullName')}</td><td><span class="badge bg-light text-dark border">${getVal(emp, 'department') || 'N/A'}</span></td><td>${getVal(emp, 'position')}</td><td>${jStr}</td><td class="text-success fw-bold">${sal}</td></tr>`;
+                });
+            } catch (e) { }
+        }
+
+        function exportToExcel() {
+            if (reportData.length === 0) return alert("No data!");
+            const ws = XLSX.utils.json_to_sheet(reportData.map(e => ({ Name: getVal(e, 'fullName'), Dept: getVal(e, 'department'), Salary: getVal(e, 'baseSalary') })));
+            const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Employees"); XLSX.writeFile(wb, "Report.xlsx");
+        }
+
+        document.addEventListener('mousemove', (e) => {
+            document.querySelectorAll('.pupil-2d').forEach(p => {
+                const r = p.parentElement.getBoundingClientRect();
+                const x = r.left + r.width / 2, y = r.top + r.height / 2;
+                const a = Math.atan2(e.clientY - y, e.clientX - x), d = Math.min(4, Math.hypot(e.clientX - x, e.clientY - y));
+                p.style.transform = `translate(calc(-50% + ${Math.cos(a) * d}px), calc(-50% + ${Math.sin(a) * d}px))`;
+            });
+        });
+    </script>
+</body>
+</html>

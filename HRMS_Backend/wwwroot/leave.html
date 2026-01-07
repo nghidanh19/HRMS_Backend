@@ -1,0 +1,583 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Leave Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet">
+    <link href="https://npmcdn.com/flatpickr/dist/themes/material_blue.css" rel="stylesheet">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+
+        :root {
+            --primary-color: #0d6efd;
+            --sidebar-bg: linear-gradient(180deg, #2c3e50 0%, #000000 100%);
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f6;
+            overflow-x: hidden;
+        }
+
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            background: var(--sidebar-bg);
+            color: #fff;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding-top: 20px;
+            box-shadow: 5px 0 15px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+            .sidebar h2 {
+                font-size: 1.3rem;
+                text-align: center;
+                font-weight: 800;
+                letter-spacing: 1px;
+                margin-bottom: 30px;
+                color: #fff;
+                text-transform: uppercase;
+            }
+
+            .sidebar a {
+                color: #aebcd1;
+                padding: 16px 25px;
+                text-decoration: none;
+                font-size: 0.95rem;
+                font-weight: 500;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                transition: all 0.3s ease;
+                border-right: 4px solid transparent;
+            }
+
+                .sidebar a:hover {
+                    background-color: rgba(255, 255, 255, 0.1);
+                    color: #fff;
+                    padding-left: 30px;
+                }
+
+                .sidebar a.active {
+                    background: rgba(255, 255, 255, 0.15);
+                    color: #fff;
+                    border-right-color: #36b9cc;
+                }
+
+        .main-content {
+            margin-left: 260px;
+            padding: 30px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .custom-card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            background: white;
+        }
+
+        .form-control, .form-select {
+            border-radius: 10px;
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+        }
+
+            .form-control:focus, .form-select:focus {
+                box-shadow: none;
+                border-color: #667eea;
+            }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 12px;
+            padding: 12px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            transition: transform 0.2s;
+        }
+
+            .btn-submit:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(118, 75, 162, 0.3);
+            }
+
+        .badge-soft {
+            padding: 8px 12px;
+            border-radius: 30px;
+            font-weight: 500;
+            font-size: 0.8rem;
+        }
+
+        .badge-pending {
+            background-color: #fff8e1;
+            color: #f59e0b;
+        }
+
+        .badge-approved {
+            background-color: #e3f9e5;
+            color: #198754;
+        }
+
+        .badge-rejected {
+            background-color: #ffebee;
+            color: #dc3545;
+        }
+
+        .form-text {
+            font-size: 0.8rem;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .flatpickr-input[readonly] {
+            background-color: #fff;
+        }
+
+        .mascot-group {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 160px;
+            height: 120px;
+            z-index: 2000;
+            pointer-events: none;
+        }
+
+        .shape {
+            position: absolute;
+            display: flex;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: transform 0.1s ease-out;
+            bottom: 0;
+        }
+
+            .shape::before {
+                content: '';
+                position: absolute;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 0;
+                height: 0;
+                border-left: 8px solid transparent;
+                border-right: 8px solid transparent;
+                border-top: 20px solid #2d3436;
+                z-index: 5;
+                border-radius: 2px;
+            }
+
+            .shape::after {
+                content: '';
+                position: absolute;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 10px;
+                height: 8px;
+                background-color: #2d3436;
+                z-index: 5;
+                border-radius: 2px;
+            }
+
+        .purple-guy {
+            width: 60px;
+            height: 110px;
+            background: #6c5ce7;
+            border-radius: 12px 12px 0 0;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1;
+            align-items: flex-start;
+            padding-top: 25px;
+        }
+
+            .purple-guy::after {
+                top: 52px;
+            }
+
+            .purple-guy::before {
+                top: 58px;
+                border-top-width: 25px;
+            }
+
+        .orange-guy {
+            width: 80px;
+            height: 60px;
+            background: #e17055;
+            border-radius: 50% 50% 0 0;
+            left: -10px;
+            z-index: 3;
+            align-items: center;
+            padding-bottom: 5px;
+        }
+
+            .orange-guy::after {
+                top: 35px;
+            }
+
+            .orange-guy::before {
+                top: 41px;
+                border-top-width: 15px;
+            }
+
+        .yellow-guy {
+            width: 60px;
+            height: 80px;
+            background: #fdcb6e;
+            border-radius: 30px 30px 0 0;
+            right: 0;
+            z-index: 2;
+            align-items: flex-start;
+            padding-top: 20px;
+        }
+
+            .yellow-guy::after {
+                top: 48px;
+            }
+
+            .yellow-guy::before {
+                top: 54px;
+                border-top-width: 18px;
+            }
+
+        .face-2d {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            position: relative;
+            z-index: 10 !important;
+        }
+
+        .eye-2d {
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pupil-2d {
+            width: 8px;
+            height: 8px;
+            background: #2d3436;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .mouth-2d {
+            width: 10px;
+            height: 5px;
+            border-bottom: 2px solid rgba(0,0,0,0.3);
+            border-radius: 0 0 10px 10px;
+            margin-top: 4px;
+            flex-basis: 100%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2><i class="fa-solid fa-users-gear"></i> HR System</h2>
+        <a href="index.html"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+        <a href="departments.html"><i class="fa-solid fa-building"></i> Departments</a>
+        <a href="list.html"><i class="fa-solid fa-list"></i> Employee List</a>
+        <a href="attendance.html"><i class="fa-solid fa-clock"></i> Timekeeping</a>
+        <a href="leave.html" class="active"><i class="fa-solid fa-plane-departure"></i> Leave Request</a>
+        <a href="payroll.html"><i class="fa-solid fa-money-bill-wave"></i> Payroll</a>
+        <a href="projects.html"><i class="fa-solid fa-briefcase"></i> Projects</a>
+        <a href="reports.html"><i class="fa-solid fa-chart-pie"></i> Reports</a>
+        <a href="calendar.html"><i class="fa-solid fa-calendar-days"></i> Calendar</a>
+
+        <div class="mascot-group">
+            <div class="shape purple-guy" id="mon2">
+                <div class="face-2d">
+                    <div class="eye-2d"><div class="pupil-2d"></div></div>
+                    <div class="eye-2d"><div class="pupil-2d"></div></div>
+                    <div class="mouth-2d"></div>
+                </div>
+            </div>
+            <div class="shape orange-guy" id="mon1">
+                <div class="face-2d">
+                    <div class="eye-2d"><div class="pupil-2d"></div></div>
+                    <div class="eye-2d"><div class="pupil-2d"></div></div>
+                    <div class="mouth-2d"></div>
+                </div>
+            </div>
+            <div class="shape yellow-guy" id="mon3">
+                <div class="face-2d">
+                    <div class="eye-2d"><div class="pupil-2d"></div></div>
+                    <div class="eye-2d"><div class="pupil-2d"></div></div>
+                    <div class="mouth-2d"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <h2 class="fw-bold mb-4 text-dark">Leave Management</h2>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="custom-card p-4 h-100">
+                    <h5 class="fw-bold text-dark mb-4"><i class="fa-solid fa-paper-plane text-primary me-2"></i>New Request</h5>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted text-uppercase">Employee</label>
+                        <select id="empSelect" class="form-select bg-light"></select>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-bold small text-muted text-uppercase">From</label>
+                            <input type="text" id="startDate" class="form-control" placeholder="Select date">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-bold small text-muted text-uppercase">To</label>
+                            <input type="text" id="endDate" class="form-control" placeholder="Select date">
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold small text-muted text-uppercase">Reason</label>
+                        <textarea id="reason" class="form-control" rows="3" placeholder="Ex: Sick leave, Vacation..."></textarea>
+                        <div class="form-text"><i class="fa-solid fa-circle-info me-1"></i>Please provide a valid reason.</div>
+                    </div>
+
+                    <button onclick="submitLeave()" class="btn btn-primary btn-submit w-100 text-white">
+                        Submit Application
+                    </button>
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <div class="custom-card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold m-0 text-dark">Request History</h5>
+                        <button onclick="loadLeaves()" class="btn btn-sm btn-light rounded-pill px-3 border"><i class="fa-solid fa-rotate me-1"></i> Refresh</button>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-borderless align-middle">
+                            <thead class="text-muted small border-bottom">
+                                <tr>
+                                    <th>EMPLOYEE</th>
+                                    <th>DURATION</th>
+                                    <th>REASON</th>
+                                    <th>STATUS</th>
+                                    <th>ACTION</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leaveTable">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="confirmModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-body p-4 text-center">
+                    <div class="mb-3 text-warning"><i class="fa-solid fa-circle-question fa-4x"></i></div>
+                    <h5 class="fw-bold mb-2">Confirm Action</h5>
+                    <p class="text-muted" id="confirmMsg">Proceed?</p>
+                    <div class="d-flex justify-content-center gap-2 mt-4">
+                        <button type="button" class="btn btn-light rounded-pill px-4 border" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-primary rounded-pill px-4 fw-bold" onclick="executeStatusUpdate()">Confirm</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="successModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header bg-success text-white border-0">
+                    <h5 class="modal-title fw-bold">Success</h5>
+                </div>
+                <div class="modal-body p-4 text-center">
+                    <div class="mb-3 text-success"><i class="fa-regular fa-circle-check fa-4x"></i></div>
+                    <h5 class="fw-bold" id="successMsg">Done!</h5>
+                    <button class="btn btn-success rounded-pill px-4 fw-bold mt-3" data-bs-dismiss="modal">Okay</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="errorModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header bg-danger text-white border-0">
+                    <h5 class="modal-title fw-bold">Error</h5>
+                </div>
+                <div class="modal-body p-4 text-center">
+                    <div class="mb-3 text-danger"><i class="fa-regular fa-circle-xmark fa-4x"></i></div>
+                    <h5 class="fw-bold" id="errorMsg">Failed!</h5>
+                    <button class="btn btn-light border rounded-pill px-4 mt-3" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+    <script>
+        const successModal = new bootstrap.Modal(document.getElementById('successModal'));
+        const errorModal = new bootstrap.Modal(document.getElementById('errorModal'));
+        const confirmModal = new bootstrap.Modal(document.getElementById('confirmModal'));
+        let pendingActionId = null;
+        let pendingActionStatus = null;
+
+        flatpickr("#startDate", { dateFormat: "Y-m-d", altInput: true, altFormat: "F j, Y" });
+        flatpickr("#endDate", { dateFormat: "Y-m-d", altInput: true, altFormat: "F j, Y" });
+
+        function showSuccess(msg) { document.getElementById('successMsg').innerText = msg; successModal.show(); }
+        function showError(msg) { document.getElementById('errorMsg').innerText = msg; errorModal.show(); }
+
+        fetch('/api/employee').then(r => r.json()).then(data => {
+            const select = document.getElementById('empSelect');
+            data.forEach(e => select.innerHTML += `<option value="${e.id}" data-name="${e.fullName}">${e.fullName}</option>`);
+        });
+
+        async function loadLeaves() {
+            const tbody = document.getElementById('leaveTable');
+            tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted">Loading...</td></tr>';
+            try {
+                const res = await fetch('/api/leave');
+                const data = await res.json();
+                tbody.innerHTML = '';
+
+                if (data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">No requests found.</td></tr>';
+                    return;
+                }
+
+                data.forEach(req => {
+                    const sDate = req.startDate || req.StartDate;
+                    const eDate = req.endDate || req.EndDate;
+                    const empName = req.employeeName || req.EmployeeName || 'Unknown';
+                    const status = req.status || req.Status || 'Pending';
+                    const reason = req.reason || req.Reason || '';
+                    const id = req.id || req.Id;
+                    const start = sDate ? sDate.split('T')[0] : 'N/A';
+                    const end = eDate ? eDate.split('T')[0] : 'N/A';
+
+                    let badgeClass = 'badge-soft badge-pending';
+                    if (status === 'Approved') badgeClass = 'badge-soft badge-approved';
+                    if (status === 'Rejected') badgeClass = 'badge-soft badge-rejected';
+
+                    let actionBtns = '';
+                    if (status === 'Pending') {
+                        actionBtns = `
+                                <button onclick="askConfirmation('${id}', 'Approved')" class="btn btn-sm btn-light border text-success rounded-circle" title="Approve"><i class="fa-solid fa-check"></i></button>
+                                <button onclick="askConfirmation('${id}', 'Rejected')" class="btn btn-sm btn-light border text-danger rounded-circle ms-1" title="Reject"><i class="fa-solid fa-xmark"></i></button>
+                            `;
+                    } else {
+                        actionBtns = `<span class="text-muted small"><i class="fa-solid fa-lock text-muted opacity-50"></i></span>`;
+                    }
+
+                    tbody.innerHTML += `
+                            <tr class="border-bottom">
+                                <td class="fw-bold py-3">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px; font-size: 0.8rem;">
+                                            ${empName.charAt(0)}
+                                        </div>
+                                        ${empName}
+                                    </div>
+                                </td>
+                                <td class="small text-muted">${start} <i class="fa-solid fa-arrow-right mx-1 opacity-50"></i> ${end}</td>
+                                <td class="text-secondary small text-truncate" style="max-width: 150px;">${reason}</td>
+                                <td><span class="${badgeClass}">${status}</span></td>
+                                <td>${actionBtns}</td>
+                            </tr>
+                        `;
+                });
+            } catch (err) { tbody.innerHTML = '<tr><td colspan="5" class="text-center text-danger">Error loading data.</td></tr>'; }
+        }
+        loadLeaves();
+
+        async function submitLeave() {
+            const select = document.getElementById('empSelect');
+            if (!select.value) return showError("Please select an employee!");
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            if (!startDate || !endDate) return showError("Please select valid dates!");
+
+            const body = {
+                employeeId: select.value,
+                employeeName: select.options[select.selectedIndex].getAttribute('data-name'),
+                startDate: startDate,
+                endDate: endDate,
+                reason: document.getElementById('reason').value
+            };
+
+            try {
+                const res = await fetch('/api/leave', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+                if (res.ok) { showSuccess("Request submitted!"); loadLeaves(); }
+                else { showError("Failed to submit."); }
+            } catch (e) { showError("Network Error"); }
+        }
+
+        function askConfirmation(id, status) {
+            pendingActionId = id; pendingActionStatus = status;
+            document.getElementById('confirmMsg').innerHTML = `Mark this request as <b class="${status === 'Approved' ? 'text-success' : 'text-danger'}">${status}</b>?`;
+            confirmModal.show();
+        }
+
+        async function executeStatusUpdate() {
+            if (!pendingActionId || !pendingActionStatus) return;
+            confirmModal.hide();
+            try {
+                const res = await fetch(`/api/leave/${pendingActionId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pendingActionStatus) });
+                if (res.ok) { showSuccess("Status updated!"); loadLeaves(); }
+                else { showError("Failed to update."); }
+            } catch (e) { showError("Network Error"); }
+        }
+
+        document.addEventListener('mousemove', (e) => {
+            const pupils = document.querySelectorAll('.pupil-2d');
+            pupils.forEach(pupil => {
+                const rect = pupil.parentElement.getBoundingClientRect();
+                const x = (rect.left + rect.width / 2);
+                const y = (rect.top + rect.height / 2);
+                const angle = Math.atan2(e.clientY - y, e.clientX - x);
+                const dist = Math.min(4, Math.hypot(e.clientX - x, e.clientY - y));
+                pupil.style.transform = `translate(calc(-50% + ${Math.cos(angle) * dist}px), calc(-50% + ${Math.sin(angle) * dist}px))`;
+            });
+        });
+    </script>
+</body>
+</html>

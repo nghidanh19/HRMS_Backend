@@ -1,0 +1,551 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Timekeeping System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+
+        :root {
+            --primary-color: #0d6efd;
+            --sidebar-bg: linear-gradient(180deg, #2c3e50 0%, #000000 100%);
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f6;
+            overflow-x: hidden;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            background: var(--sidebar-bg);
+            color: #fff;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding-top: 20px;
+            box-shadow: 5px 0 15px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+            .sidebar h2 {
+                font-size: 1.3rem;
+                text-align: center;
+                font-weight: 800;
+                letter-spacing: 1px;
+                margin-bottom: 30px;
+                color: #fff;
+                text-transform: uppercase;
+            }
+
+            .sidebar a {
+                color: #aebcd1;
+                padding: 16px 25px;
+                text-decoration: none;
+                font-size: 0.95rem;
+                font-weight: 500;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                transition: all 0.3s ease;
+                border-right: 4px solid transparent;
+            }
+
+                .sidebar a:hover {
+                    background-color: rgba(255, 255, 255, 0.1);
+                    color: #fff;
+                    padding-left: 30px;
+                }
+
+                .sidebar a.active {
+                    background: rgba(255, 255, 255, 0.15);
+                    color: #fff;
+                    border-right-color: #36b9cc;
+                }
+
+        /* CONTENT */
+        .main-content {
+            margin-left: 260px;
+            padding: 30px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* COMPONENTS */
+        .custom-card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            background: white;
+            transition: transform 0.2s;
+        }
+
+            .custom-card:hover {
+                transform: translateY(-3px);
+            }
+
+        .clock-wrapper {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            padding: 25px;
+            color: white;
+            box-shadow: 0 10px 20px rgba(118, 75, 162, 0.2);
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+        }
+
+        .time-display {
+            font-size: 3.5rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            line-height: 1;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .date-display {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 300;
+            margin-top: 5px;
+        }
+
+        .analog-clock {
+            width: 120px;
+            height: 120px;
+            border: 4px solid rgba(255,255,255,0.8);
+            border-radius: 50%;
+            position: relative;
+            background: rgba(255,255,255,0.1);
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.1);
+        }
+
+        .clock-center {
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+        }
+
+        .hand {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform-origin: bottom center;
+            background: white;
+            border-radius: 4px;
+        }
+
+            .hand.hour {
+                width: 4px;
+                height: 35px;
+                background: rgba(255,255,255,0.9);
+            }
+
+            .hand.minute {
+                width: 3px;
+                height: 48px;
+                background: rgba(255,255,255,0.8);
+            }
+
+            .hand.second {
+                width: 2px;
+                height: 52px;
+                background: #ff6b6b;
+                z-index: 5;
+            }
+
+        .btn-action {
+            border-radius: 15px;
+            padding: 20px;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            border: none;
+            height: 100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-checkin {
+            background-color: #e3f9e5;
+            color: #198754;
+        }
+
+            .btn-checkin:hover {
+                background-color: #198754;
+                color: white;
+                transform: translateY(-3px);
+            }
+
+        .btn-checkout {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+            .btn-checkout:hover {
+                background-color: #ffc107;
+                color: black;
+                transform: translateY(-3px);
+            }
+
+        .form-select {
+            border-radius: 12px;
+            padding: 12px;
+            border: 1px solid #f0f0f0;
+            background-color: #f8f9fa;
+        }
+
+        .date-picker-custom {
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 8px 15px;
+            outline: none;
+            background: #f8f9fa;
+            color: #555;
+            cursor: pointer;
+        }
+
+        /* MASCOT */
+        .mascot-group {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 160px;
+            height: 120px;
+            z-index: 2000;
+            pointer-events: none;
+        }
+
+        .shape {
+            position: absolute;
+            display: flex;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: transform 0.1s ease-out;
+            bottom: 0;
+        }
+
+            .shape::before {
+                content: '';
+                position: absolute;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 0;
+                height: 0;
+                border-left: 8px solid transparent;
+                border-right: 8px solid transparent;
+                border-top: 20px solid #2d3436;
+                z-index: 5;
+                border-radius: 2px;
+            }
+
+            .shape::after {
+                content: '';
+                position: absolute;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 10px;
+                height: 8px;
+                background-color: #2d3436;
+                z-index: 5;
+                border-radius: 2px;
+            }
+
+        .purple-guy {
+            width: 60px;
+            height: 110px;
+            background: #6c5ce7;
+            border-radius: 12px 12px 0 0;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1;
+            align-items: flex-start;
+            padding-top: 25px;
+        }
+
+            .purple-guy::after {
+                top: 52px;
+            }
+
+            .purple-guy::before {
+                top: 58px;
+                border-top-width: 25px;
+            }
+
+        .orange-guy {
+            width: 80px;
+            height: 60px;
+            background: #e17055;
+            border-radius: 50% 50% 0 0;
+            left: -10px;
+            z-index: 3;
+            align-items: center;
+            padding-bottom: 5px;
+        }
+
+            .orange-guy::after {
+                top: 35px;
+            }
+
+            .orange-guy::before {
+                top: 41px;
+                border-top-width: 15px;
+            }
+
+        .yellow-guy {
+            width: 60px;
+            height: 80px;
+            background: #fdcb6e;
+            border-radius: 30px 30px 0 0;
+            right: 0;
+            z-index: 2;
+            align-items: flex-start;
+            padding-top: 20px;
+        }
+
+            .yellow-guy::after {
+                top: 48px;
+            }
+
+            .yellow-guy::before {
+                top: 54px;
+                border-top-width: 18px;
+            }
+
+        .face-2d {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            position: relative;
+            z-index: 10 !important;
+        }
+
+        .eye-2d {
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pupil-2d {
+            width: 8px;
+            height: 8px;
+            background: #2d3436;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .mouth-2d {
+            width: 10px;
+            height: 5px;
+            border-bottom: 2px solid rgba(0,0,0,0.3);
+            border-radius: 0 0 10px 10px;
+            margin-top: 4px;
+            flex-basis: 100%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2><i class="fa-solid fa-users-gear"></i> HR System</h2>
+        <a href="index.html"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+        <a href="departments.html"><i class="fa-solid fa-building"></i> Departments</a>
+        <a href="list.html"><i class="fa-solid fa-list"></i> Employee List</a>
+        <a href="attendance.html" class="active"><i class="fa-solid fa-clock"></i> Timekeeping</a>
+        <a href="leave.html"><i class="fa-solid fa-plane-departure"></i> Leave Request</a>
+        <a href="payroll.html"><i class="fa-solid fa-money-bill-wave"></i> Payroll</a>
+        <a href="projects.html"><i class="fa-solid fa-briefcase"></i> Projects</a>
+        <a href="reports.html"><i class="fa-solid fa-chart-pie"></i> Reports</a>
+        <a href="calendar.html"><i class="fa-solid fa-calendar-days"></i> Calendar</a>
+
+        <div class="mascot-group">
+            <div class="shape purple-guy" id="mon2"><div class="face-2d"><div class="eye-2d"><div class="pupil-2d"></div></div><div class="eye-2d"><div class="pupil-2d"></div></div><div class="mouth-2d"></div></div></div>
+            <div class="shape orange-guy" id="mon1"><div class="face-2d"><div class="eye-2d"><div class="pupil-2d"></div></div><div class="eye-2d"><div class="pupil-2d"></div></div><div class="mouth-2d"></div></div></div>
+            <div class="shape yellow-guy" id="mon3"><div class="face-2d"><div class="eye-2d"><div class="pupil-2d"></div></div><div class="eye-2d"><div class="pupil-2d"></div></div><div class="mouth-2d"></div></div></div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="clock-wrapper">
+            <div class="analog-clock">
+                <div class="clock-center"></div>
+                <div class="hand hour" id="hourHand"></div>
+                <div class="hand minute" id="minuteHand"></div>
+                <div class="hand second" id="secondHand"></div>
+            </div>
+            <div class="digital-section">
+                <div class="time-display" id="clock">00:00:00</div>
+                <div class="date-display" id="date">Loading...</div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-5">
+                <div class="custom-card p-4 h-100">
+                    <h5 class="fw-bold text-dark mb-4"><i class="fa-solid fa-id-card-clip me-2"></i>Check-in Counter</h5>
+                    <div class="mb-4">
+                        <label class="form-label text-muted small fw-bold text-uppercase">Select Employee</label>
+                        <select id="empSelect" class="form-select form-select-lg" style="height: 55px;"></select>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-6"><button onclick="performCheckIn()" class="btn btn-action btn-checkin w-100 fw-bold"><i class="fa-solid fa-fingerprint fs-2 mb-2"></i> Check In</button></div>
+                        <div class="col-6"><button onclick="performCheckOut()" class="btn btn-action btn-checkout w-100 fw-bold"><i class="fa-solid fa-person-walking-arrow-right fs-2 mb-2"></i> Check Out</button></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-7">
+                <div class="custom-card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="fw-bold m-0 text-dark">Attendance Logs</h5>
+                        <div class="d-flex align-items-center gap-2">
+                            <input type="date" id="historyDate" class="date-picker-custom" onchange="loadAttendance()">
+                            <button onclick="loadAttendance()" class="btn btn-light rounded-circle border shadow-sm" style="width: 38px; height: 38px;"><i class="fa-solid fa-rotate"></i></button>
+                        </div>
+                    </div>
+                    <div class="table-responsive" style="max-height: 250px; overflow-y: auto;">
+                        <table class="table table-borderless align-middle mb-0">
+                            <thead class="text-muted small border-bottom sticky-top bg-white">
+                                <tr><th class="ps-0">NAME</th><th>IN</th><th>OUT</th><th>STATUS</th></tr>
+                            </thead>
+                            <tbody id="attBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="errorModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow-lg rounded-4"><div class="modal-header bg-danger text-white border-0"><h5 class="modal-title fw-bold">Error</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body p-4 text-center"><div class="mb-3 text-danger"><i class="fa-regular fa-circle-xmark fa-4x"></i></div><h5 class="fw-bold" id="errorMsg">Error!</h5></div></div></div></div>
+    <div class="modal fade" id="successModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow-lg rounded-4"><div class="modal-header bg-success text-white border-0"><h5 class="modal-title fw-bold">Success</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body p-4 text-center"><div class="mb-3 text-success"><i class="fa-regular fa-circle-check fa-4x"></i></div><h5 class="fw-bold" id="successMsg">Success!</h5></div></div></div></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let successModal, errorModal;
+        function showSuccess(msg) { document.getElementById('successMsg').innerText = msg; if (successModal) successModal.show(); else alert("✅ " + msg); }
+        function showError(msg) { document.getElementById('errorMsg').innerText = msg; if (errorModal) errorModal.show(); else alert("❌ " + msg); }
+        const getVal = (obj, key) => { if (!obj) return null; return obj[key] || obj[key.charAt(0).toUpperCase() + key.slice(1)]; };
+
+        document.addEventListener("DOMContentLoaded", function () {
+            try { successModal = new bootstrap.Modal(document.getElementById('successModal')); errorModal = new bootstrap.Modal(document.getElementById('errorModal')); } catch (e) { }
+
+            // Đặt ngày hiện tại (TODAY) thay vì ngày cố định
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('historyDate').value = today;
+
+            fetch('/api/employee').then(r => r.json()).then(data => {
+                const s = document.getElementById('empSelect');
+                if (s) { s.innerHTML = ''; data.forEach(e => s.innerHTML += `<option value="${e.id}" data-name="${e.fullName}">${e.fullName}</option>`); }
+            }).catch(console.error);
+
+            loadAttendance();
+            setInterval(updateClock, 1000); updateClock();
+        });
+
+        async function loadAttendance() {
+            const tbody = document.getElementById('attBody');
+            tbody.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-muted"><div class="spinner-border text-primary spinner-border-sm me-2"></div>Loading...</td></tr>';
+
+            let dateVal = document.getElementById('historyDate').value;
+            if (!dateVal) dateVal = new Date().toISOString().split('T')[0];
+
+            try {
+                const res = await fetch(`/api/attendance?date=${dateVal}`);
+                const data = await res.json();
+                tbody.innerHTML = '';
+                if (data.length === 0) { tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-4 fst-italic">No records found.</td></tr>'; return; }
+
+                data.forEach(log => {
+                    const inTimeRaw = getVal(log, 'checkInTime');
+                    const outTimeRaw = getVal(log, 'checkOutTime');
+                    const empName = getVal(log, 'employeeName');
+                    const inTime = inTimeRaw ? new Date(inTimeRaw).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '--:--';
+                    const outTime = outTimeRaw ? new Date(outTimeRaw).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '--:--';
+                    let status = outTimeRaw ? '<span class="badge bg-secondary bg-opacity-10 text-secondary px-3 py-2 rounded-pill">Completed</span>' : '<span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill">Working</span>';
+                    tbody.innerHTML += `<tr class="border-bottom"><td class="fw-bold py-3"><div class="d-flex align-items-center"><div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2 shadow-sm" style="width: 32px; height: 32px; font-size: 0.8rem;">${empName.charAt(0)}</div>${empName}</div></td><td class="text-primary fw-bold">${inTime}</td><td class="text-dark fw-bold">${outTime}</td><td>${status}</td></tr>`;
+                });
+            } catch (e) { tbody.innerHTML = '<tr><td colspan="4" class="text-center text-danger py-4">Failed to load.</td></tr>'; }
+        }
+
+        async function performCheckIn() {
+            const select = document.getElementById('empSelect');
+            if (!select || !select.value) return showError("Please select an employee!");
+            try {
+                const res = await fetch('/api/attendance/checkin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ employeeId: select.value, employeeName: select.options[select.selectedIndex].getAttribute('data-name') }) });
+                if (res.ok) { showSuccess("Check-in Successful!"); loadAttendance(); } else showError(await res.text());
+            } catch (e) { showError("Network Error"); }
+        }
+
+        async function performCheckOut() {
+            const select = document.getElementById('empSelect');
+            if (!select || !select.value) return showError("Please select an employee!");
+            try {
+                const res = await fetch('/api/attendance/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(select.value) });
+                if (res.ok) { const data = await res.json(); showSuccess(`Check-out Done! Hours: ${data.worked}`); loadAttendance(); } else showError(await res.text());
+            } catch (e) { showError("Network Error"); }
+        }
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').innerText = now.toLocaleTimeString('en-US', { hour12: false });
+            document.getElementById('date').innerText = now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            const sec = now.getSeconds(); const min = now.getMinutes(); const hr = now.getHours();
+            const secDeg = ((sec / 60) * 360); const minDeg = ((min / 60) * 360) + ((sec / 60) * 6); const hrDeg = ((hr / 12) * 360) + ((min / 60) * 30);
+            document.getElementById('secondHand').style.transform = `translateX(-50%) rotate(${secDeg}deg)`;
+            document.getElementById('minuteHand').style.transform = `translateX(-50%) rotate(${minDeg}deg)`;
+            document.getElementById('hourHand').style.transform = `translateX(-50%) rotate(${hrDeg}deg)`;
+        }
+
+        // Mascot
+        document.addEventListener('mousemove', (e) => {
+            const pupils = document.querySelectorAll('.pupil-2d');
+            pupils.forEach(pupil => {
+                const rect = pupil.parentElement.getBoundingClientRect();
+                const x = rect.left + rect.width / 2;
+                const y = rect.top + rect.height / 2;
+                const angle = Math.atan2(e.clientY - y, e.clientX - x);
+                const dist = Math.min(4, Math.hypot(e.clientX - x, e.clientY - y));
+                pupil.style.transform = `translate(calc(-50% + ${Math.cos(angle) * dist}px), calc(-50% + ${Math.sin(angle) * dist}px))`;
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,559 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+
+        :root {
+            --primary-color: #0d6efd;
+            --sidebar-bg: linear-gradient(180deg, #2c3e50 0%, #000000 100%);
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f6;
+            overflow-x: hidden;
+        }
+
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            background: var(--sidebar-bg);
+            color: #fff;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding-top: 20px;
+            box-shadow: 5px 0 15px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+            .sidebar h2 {
+                font-size: 1.3rem;
+                text-align: center;
+                font-weight: 800;
+                letter-spacing: 1px;
+                margin-bottom: 30px;
+                color: #fff;
+                text-transform: uppercase;
+            }
+
+            .sidebar a {
+                color: #aebcd1;
+                padding: 16px 25px;
+                text-decoration: none;
+                font-size: 0.95rem;
+                font-weight: 500;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                transition: all 0.3s ease;
+                border-right: 4px solid transparent;
+            }
+
+                .sidebar a:hover {
+                    background-color: rgba(255, 255, 255, 0.1);
+                    color: #fff;
+                    padding-left: 30px;
+                }
+
+                .sidebar a.active {
+                    background: rgba(255, 255, 255, 0.15);
+                    color: #fff;
+                    border-right-color: #36b9cc;
+                }
+
+        .main-content {
+            margin-left: 260px;
+            padding: 30px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-card {
+            border-radius: 20px;
+            color: white;
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+            border: none;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+            min-height: 140px;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-5px);
+            }
+
+            .stat-card h3 {
+                font-weight: 700;
+                font-size: 2.5rem;
+                margin: 0;
+                position: relative;
+                z-index: 2;
+            }
+
+            .stat-card p {
+                opacity: 0.9;
+                margin: 0;
+                font-size: 0.85rem;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+                font-weight: 600;
+                position: relative;
+                z-index: 2;
+            }
+
+        .stat-icon {
+            position: absolute;
+            right: -10px;
+            bottom: -10px;
+            font-size: 6rem;
+            opacity: 0.2;
+            transform: rotate(-15deg);
+            z-index: 1;
+        }
+
+        .bg-gradient-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+        }
+
+        .bg-gradient-success {
+            background: linear-gradient(135deg, #2af598 0%, #009efd 100%) !important;
+        }
+
+        .bg-gradient-warning {
+            background: linear-gradient(135deg, #f6d365 0%, #fda085 100%) !important;
+        }
+
+            .bg-gradient-warning p, .bg-gradient-warning h3 {
+                color: #fff !important;
+                text-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            }
+
+        .stat-card.bg-white {
+            background: #fff !important;
+            color: #333 !important;
+            border: 1px solid #eee;
+        }
+
+            .stat-card.bg-white p {
+                color: #6c757d !important;
+            }
+
+            .stat-card.bg-white h3 {
+                color: #dc3545 !important;
+            }
+
+        .custom-card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            background: white;
+            transition: 0.3s;
+        }
+
+            .custom-card:hover {
+                transform: translateY(-5px);
+            }
+
+        .card-header-soft {
+            background: transparent;
+            border-bottom: 1px solid #f0f0f0;
+            padding: 20px;
+        }
+
+        .list-group-item {
+            border: none;
+            padding: 15px 20px;
+            border-bottom: 1px dashed #f0f0f0;
+        }
+
+        .avatar-circle {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+
+        .mascot-group {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 160px;
+            height: 120px;
+            z-index: 2000;
+            pointer-events: none;
+        }
+
+        .shape {
+            position: absolute;
+            display: flex;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: transform 0.1s ease-out;
+            bottom: 0;
+        }
+
+            .shape::before {
+                content: '';
+                position: absolute;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 0;
+                height: 0;
+                border-left: 8px solid transparent;
+                border-right: 8px solid transparent;
+                border-top: 20px solid #2d3436;
+                z-index: 5;
+                border-radius: 2px;
+            }
+
+            .shape::after {
+                content: '';
+                position: absolute;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 10px;
+                height: 8px;
+                background-color: #2d3436;
+                z-index: 5;
+                border-radius: 2px;
+            }
+
+        .purple-guy {
+            width: 60px;
+            height: 110px;
+            background: #6c5ce7;
+            border-radius: 12px 12px 0 0;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1;
+            align-items: flex-start;
+            padding-top: 25px;
+        }
+
+            .purple-guy::after {
+                top: 52px;
+            }
+
+            .purple-guy::before {
+                top: 58px;
+                border-top-width: 25px;
+            }
+
+        .orange-guy {
+            width: 80px;
+            height: 60px;
+            background: #e17055;
+            border-radius: 50% 50% 0 0;
+            left: -10px;
+            z-index: 3;
+            align-items: center;
+            padding-bottom: 5px;
+        }
+
+            .orange-guy::after {
+                top: 35px;
+            }
+
+            .orange-guy::before {
+                top: 41px;
+                border-top-width: 15px;
+            }
+
+        .yellow-guy {
+            width: 60px;
+            height: 80px;
+            background: #fdcb6e;
+            border-radius: 30px 30px 0 0;
+            right: 0;
+            z-index: 2;
+            align-items: flex-start;
+            padding-top: 20px;
+        }
+
+            .yellow-guy::after {
+                top: 48px;
+            }
+
+            .yellow-guy::before {
+                top: 54px;
+                border-top-width: 18px;
+            }
+
+        .face-2d {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            position: relative;
+            z-index: 10 !important;
+        }
+
+        .eye-2d {
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pupil-2d {
+            width: 8px;
+            height: 8px;
+            background: #2d3436;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .mouth-2d {
+            width: 10px;
+            height: 5px;
+            border-bottom: 2px solid rgba(0,0,0,0.3);
+            border-radius: 0 0 10px 10px;
+            margin-top: 4px;
+            flex-basis: 100%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2><i class="fa-solid fa-users-gear"></i> HR System</h2>
+        <a href="index.html" class="active"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+        <a href="departments.html"><i class="fa-solid fa-building"></i> Departments</a>
+        <a href="list.html"><i class="fa-solid fa-list"></i> Employee List</a>
+        <a href="attendance.html"><i class="fa-solid fa-clock"></i> Timekeeping</a>
+        <a href="leave.html"><i class="fa-solid fa-plane-departure"></i> Leave Request</a>
+        <a href="payroll.html"><i class="fa-solid fa-money-bill-wave"></i> Payroll</a>
+        <a href="projects.html"><i class="fa-solid fa-briefcase"></i> Projects</a>
+        <a href="reports.html"><i class="fa-solid fa-chart-pie"></i> Reports</a>
+        <a href="calendar.html"><i class="fa-solid fa-calendar-days"></i> Calendar</a>
+
+        <div class="mascot-group">
+            <div class="shape purple-guy" id="mon2">
+                <div class="face-2d">
+                    <div class="eye-2d"><div class="pupil-2d"></div></div>
+                    <div class="eye-2d"><div class="pupil-2d"></div></div>
+                    <div class="mouth-2d"></div>
+                </div>
+            </div>
+            <div class="shape orange-guy" id="mon1">
+                <div class="face-2d">
+                    <div class="eye-2d"><div class="pupil-2d"></div></div>
+                    <div class="eye-2d"><div class="pupil-2d"></div></div>
+                    <div class="mouth-2d"></div>
+                </div>
+            </div>
+            <div class="shape yellow-guy" id="mon3">
+                <div class="face-2d">
+                    <div class="eye-2d"><div class="pupil-2d"></div></div>
+                    <div class="eye-2d"><div class="pupil-2d"></div></div>
+                    <div class="mouth-2d"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold text-dark m-0">Overview</h2>
+                <p class="text-muted small m-0">Welcome back, Admin!</p>
+            </div>
+            <div class="bg-white px-4 py-2 rounded-pill shadow-sm text-muted small fw-bold">
+                <i class="fa-regular fa-calendar me-2 text-primary"></i> <span id="currentDate">Loading...</span>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-xl-3 col-md-6">
+                <div class="stat-card bg-gradient-primary">
+                    <p>Total Staff</p>
+                    <h3 id="totalEmp">0</h3>
+                    <i class="fa-solid fa-users stat-icon"></i>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="stat-card bg-gradient-success">
+                    <p>Present Today</p>
+                    <h3 id="presentToday">0</h3>
+                    <i class="fa-solid fa-user-check stat-icon"></i>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="stat-card bg-gradient-warning text-white">
+                    <p>On Leave</p>
+                    <h3 id="onLeave">0</h3>
+                    <i class="fa-solid fa-plane-departure stat-icon"></i>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="stat-card bg-white text-dark border">
+                    <p class="text-muted">Est. Cost</p>
+                    <h3 class="text-danger" id="totalCost">$0</h3>
+                    <i class="fa-solid fa-sack-dollar stat-icon text-dark opacity-10"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="custom-card h-100">
+                    <div class="card-header-soft d-flex justify-content-between align-items-center">
+                        <h5 class="fw-bold m-0 text-dark"><i class="fa-solid fa-chart-pie text-primary me-2"></i>Department Distribution</h5>
+                        <button class="btn btn-sm btn-light rounded-circle border"><i class="fa-solid fa-ellipsis"></i></button>
+                    </div>
+                    <div class="card-body p-4">
+                        <canvas id="deptChart" style="max-height: 300px; width: 100%;"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="custom-card h-100 d-flex flex-column">
+                    <div class="card-header-soft">
+                        <h5 class="fw-bold m-0 text-dark"><i class="fa-solid fa-user-plus text-success me-2"></i>New Hires</h5>
+                    </div>
+                    <div class="card-body p-0 flex-grow-1">
+                        <ul class="list-group list-group-flush" id="newHiresList">
+                            <li class="list-group-item text-center text-muted py-5">Loading data...</li>
+                        </ul>
+                    </div>
+                    <div class="p-3 border-top text-center">
+                        <a href="list.html" class="btn btn-primary w-100 rounded-pill fw-bold">View All Employees</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", async function () {
+            document.getElementById('currentDate').innerText = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+            try {
+                const [resEmp, resAtt] = await Promise.all([
+                    fetch('/api/employee'),
+                    fetch('/api/attendance')
+                ]);
+
+                const employees = await resEmp.json();
+                const attendance = await resAtt.json();
+
+                const totalEmp = employees.length;
+                document.getElementById('totalEmp').innerText = totalEmp;
+
+                const totalSalary = employees.reduce((sum, e) => sum + (e.baseSalary || 0), 0);
+                document.getElementById('totalCost').innerText = "$" + (totalSalary / 1000).toFixed(1) + "k";
+
+                const todayStr = new Date().toISOString().split('T')[0];
+                const presentCount = attendance.filter(a => a.checkInTime.startsWith(todayStr)).length;
+                document.getElementById('presentToday').innerText = presentCount;
+
+                const onLeave = totalEmp - presentCount;
+                document.getElementById('onLeave').innerText = onLeave > 0 ? onLeave : 0;
+
+                const deptCounts = {};
+                employees.forEach(e => {
+                    const d = e.department || "Unassigned";
+                    deptCounts[d] = (deptCounts[d] || 0) + 1;
+                });
+
+                new Chart(document.getElementById('deptChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(deptCounts),
+                        datasets: [{
+                            label: 'Employees',
+                            data: Object.values(deptCounts),
+                            backgroundColor: '#667eea',
+                            borderRadius: 8,
+                            barThickness: 40
+                        }]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, grid: { borderDash: [5, 5] } },
+                            x: { grid: { display: false } }
+                        }
+                    }
+                });
+
+                const newHires = employees.slice(-5).reverse();
+                const listContainer = document.getElementById('newHiresList');
+                listContainer.innerHTML = '';
+
+                if (newHires.length === 0) {
+                    listContainer.innerHTML = '<li class="list-group-item text-center text-muted py-5">No new employees found.</li>';
+                } else {
+                    const colors = ['#667eea', '#764ba2', '#2af598', '#009efd', '#f6d365'];
+                    newHires.forEach((emp, index) => {
+                        const color = colors[index % colors.length];
+                        listContainer.innerHTML += `
+                                <li class="list-group-item d-flex align-items-center">
+                                    <div class="avatar-circle me-3 shadow-sm" style="background-color: ${color};">
+                                        ${emp.fullName.charAt(0).toUpperCase()}
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-0 fw-bold text-dark">${emp.fullName}</h6>
+                                        <small class="text-muted">${emp.position} <span class="mx-1">•</span> ${emp.department}</small>
+                                    </div>
+                                    <span class="badge bg-light text-dark border rounded-pill">New</span>
+                                </li>
+                            `;
+                    });
+                }
+            } catch (err) { console.error(err); }
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            const pupils = document.querySelectorAll('.pupil-2d');
+            pupils.forEach(pupil => {
+                const rect = pupil.parentElement.getBoundingClientRect();
+                const x = (rect.left + rect.width / 2);
+                const y = (rect.top + rect.height / 2);
+                const angle = Math.atan2(e.clientY - y, e.clientX - x);
+                const dist = Math.min(4, Math.hypot(e.clientX - x, e.clientY - y));
+                pupil.style.transform = `translate(calc(-50% + ${Math.cos(angle) * dist}px), calc(-50% + ${Math.sin(angle) * dist}px))`;
+            });
+        });
+    </script>
+</body>
+</html>

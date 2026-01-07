@@ -1,0 +1,21 @@
+# 1. Build ?ng d?ng
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+
+# Copy toàn b? code vào
+COPY . .
+
+# --- KHÁC BI?T N?M ? ?ÂY ---
+# Vì file d? án n?m trong th? m?c con "HRMS_Backend", ta ph?i ch? ???ng cho nó
+RUN dotnet restore "./HRMS_Backend/HRMS_Backend.csproj"
+RUN dotnet publish "./HRMS_Backend/HRMS_Backend.csproj" -c Release -o /app/publish
+
+# 2. Ch?y ?ng d?ng
+FROM mcr.microsoft.com/dotnet/aspnet:8.0
+WORKDIR /app
+COPY --from=build /app/publish .
+ENV ASPNETCORE_HTTP_PORTS=8080
+EXPOSE 8080
+
+# Tên file ch?y
+ENTRYPOINT ["dotnet", "HRMS_Backend.dll"]
